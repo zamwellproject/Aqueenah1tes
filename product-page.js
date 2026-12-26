@@ -62,6 +62,6 @@ document.getElementById("product-detail-form").addEventListener("submit",event=>
  let bag=[];try{bag=JSON.parse(localStorage.getItem("aqueenah-bag")||"[]")}catch{}
  const existing=bag.find(item=>item.id===product.id&&item.variant===variant);
  if(existing)existing.quantity=Math.min(20,(existing.quantity||1)+quantity);else bag.push({id:product.id,variant,quantity});
- try{localStorage.setItem("aqueenah-bag",JSON.stringify(bag));sessionStorage.setItem("aqueenah-added-notice","Produk ditambahkan ke tas.");location.href="index.html#collection"}catch{alert("Penyimpanan browser tidak tersedia. Silakan coba kembali.")}
+ try{localStorage.setItem("aqueenah-bag",JSON.stringify(bag));sessionStorage.setItem("aqueenah-added-notice","Produk ditambahkan ke tas.");location.href="katalog.html"}catch{alert("Penyimpanan browser tidak tersedia. Silakan coba kembali.")}
 });
 })();
