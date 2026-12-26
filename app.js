@@ -134,10 +134,68 @@ $(".category-tile").forEach(tile=>tile.addEventListener("click",()=>{
 $("#menu-toggle").addEventListener("click",()=>{const nav=$("#primary-nav"),expanded=$("#menu-toggle").getAttribute("aria-expanded")==="true";$("#menu-toggle").setAttribute("aria-expanded",String(!expanded));nav.classList.toggle("is-open",!expanded)});
 $$(".primary-nav a").forEach(a=>a.addEventListener("click",()=>{$("#primary-nav").classList.remove("is-open");$("#menu-toggle").setAttribute("aria-expanded","false")}));
 $("#newsletter-form").addEventListener("submit",e=>{e.preventDefault();toast("Formulir siap. Integrasi layanan email belum diaktifkan.");e.target.reset()});
-const slides=[{image:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2200&q=88",eyebrow:"Beauty in piety",title:"A Queen<br><em>in Jannah.</em>",copy:"Busana muslimah syar’i yang dirancang dengan ketenangan, keanggunan, dan perhatian pada setiap detail.",caption:"Aqueenah Exclusive · Cikarang Utara"},{image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=2200&q=88",eyebrow:"A softer kind of statement",title:"Grace in<br><em>every detail.</em>",copy:"Koleksi modest wear dengan siluet anggun dan detail yang dipertimbangkan.",caption:"The considered edit"},{image:"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2200&q=88",eyebrow:"An expression of individuality",title:"Beauty in<br><em>piety.</em>",copy:"Temukan koleksi busana muslimah untuk keseharian dan momen istimewa.",caption:"Aqueenah · Signature edit"}];
-function setHero(index){state.heroSlide=(index+slides.length)%slides.length;const s=slides[state.heroSlide],hero=$(".hero");hero.classList.add("is-changing");setTimeout(()=>{$(".hero-media").style.backgroundImage='url("'+s.image+'")';$(".hero .eyebrow").textContent=s.eyebrow;$("#hero-title").innerHTML=s.title;$(".hero-copy").textContent=s.copy;$("#hero-caption").textContent=s.caption;$("#hero-index").textContent=String(state.heroSlide+1).padStart(2,"0");hero.classList.remove("is-changing")},180)}
-$("#hero-prev").addEventListener("click",()=>setHero(state.heroSlide-1));$("#hero-next").addEventListener("click",()=>setHero(state.heroSlide+1));
-let heroTimer=null;const motionOK=!matchMedia("(prefers-reduced-motion: reduce)").matches;const startHero=()=>{if(motionOK&&!heroTimer)heroTimer=setInterval(()=>setHero(state.heroSlide+1),7200)},stopHero=()=>{clearInterval(heroTimer);heroTimer=null};startHero();$(".hero").addEventListener("mouseenter",stopHero);$(".hero").addEventListener("mouseleave",startHero);$(".hero").addEventListener("focusin",stopHero);$(".hero").addEventListener("focusout",startHero);
+const slides=[
+ {image:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2200&q=88",eyebrow:"Beauty in piety",title:"A Queen<br><em>in Jannah.</em>",copy:"Busana muslimah syar’i yang dirancang dengan ketenangan, keanggunan, dan perhatian pada setiap detail.",caption:"Aqueenah Exclusive · Cikarang Utara",position:"center 37%"},
+ {image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=2200&q=88",eyebrow:"A softer kind of statement",title:"Grace in<br><em>every detail.</em>",copy:"Koleksi modest wear dengan siluet anggun dan detail yang dipertimbangkan.",caption:"The considered edit",position:"center 42%"},
+ {image:"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2200&q=88",eyebrow:"An expression of individuality",title:"Beauty in<br><em>piety.</em>",copy:"Temukan koleksi busana muslimah untuk keseharian dan momen istimewa.",caption:"Aqueenah · Signature edit",position:"center 38%"}
+];
+const hero=$(".hero"),heroMedia=$(".hero-media"),heroProgress=$("#hero-progress-fill");
+let heroTimer=null,heroTransition=null;
+const motionOK=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+function resetHeroProgress(){
+ if(!heroProgress)return;
+ heroProgress.style.animation="none";
+ void heroProgress.offsetWidth;
+ heroProgress.style.animation=motionOK?"hero-progress 7.2s linear forwards":"none";
+}
+function setHero(index){
+ const next=(index+slides.length)%slides.length;
+ if(next===state.heroSlide&&hero.dataset.initialized==="true")return;
+ state.heroSlide=next;
+ const slide=slides[next];
+ const update=()=>{
+  $(".hero .eyebrow").textContent=slide.eyebrow;
+  $("#hero-title").innerHTML=slide.title;
+  $(".hero-copy").textContent=slide.copy;
+  $("#hero-caption").textContent=slide.caption;
+  $("#hero-index").textContent=String(next+1).padStart(2,"0");
+  heroMedia.style.backgroundImage='url("'+slide.image+'")';
+  heroMedia.style.backgroundPosition=slide.position;
+  hero.dataset.initialized="true";
+ };
+ if(heroTransition)heroTransition.kill();
+ if(window.gsap&&motionOK){
+  heroTransition=window.gsap.timeline({onComplete:()=>{hero.classList.remove("is-changing");}});
+  heroTransition.to([hero.querySelector(".eyebrow"),$("#hero-title"),$(".hero-copy"),$(".hero-actions")],{autoAlpha:0,y:14,duration:.22,stagger:.025,ease:"power2.in"})
+   .add(update)
+   .fromTo([hero.querySelector(".eyebrow"),$("#hero-title"),$(".hero-copy"),$(".hero-actions")],{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.62,stagger:.075,ease:"power3.out"});
+ }else{
+  hero.classList.add("is-changing");
+  window.setTimeout(()=>{update();hero.classList.remove("is-changing")},motionOK?180:0);
+ }
+ resetHeroProgress();
+}
+const startHero=()=>{
+ if(!motionOK||heroTimer||document.hidden||hero.matches(":hover")||hero.contains(document.activeElement))return;
+ hero.classList.remove("is-paused");
+ heroTimer=window.setInterval(()=>setHero(state.heroSlide+1),7200);
+ if(heroProgress)heroProgress.style.animationPlayState="running";
+};
+const stopHero=()=>{
+ if(heroTimer){clearInterval(heroTimer);heroTimer=null;}
+ hero.classList.add("is-paused");
+ if(heroProgress)heroProgress.style.animationPlayState="paused";
+};
+$("#hero-prev").addEventListener("click",()=>{setHero(state.heroSlide-1);stopHero()});
+$("#hero-next").addEventListener("click",()=>{setHero(state.heroSlide+1);stopHero()});
+hero.addEventListener("mouseenter",stopHero);
+hero.addEventListener("mouseleave",startHero);
+hero.addEventListener("focusin",stopHero);
+hero.addEventListener("focusout",event=>{if(!hero.contains(event.relatedTarget))startHero()});
+document.addEventListener("visibilitychange",()=>document.hidden?stopHero():startHero());
+slides.slice(1).forEach(slide=>{const image=new Image();image.src=slide.image;});
+resetHeroProgress();
+startHero();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePanels();$("#compare-panel")?.classList.remove("is-open");document.body.classList.remove("locked")}if(e.key==="ArrowRight"&&!document.body.classList.contains("locked"))setHero(state.heroSlide+1);if(e.key==="ArrowLeft"&&!document.body.classList.contains("locked"))setHero(state.heroSlide-1)});
 const progress=$("#scroll-progress-fill");window.addEventListener("scroll",()=>{const max=document.documentElement.scrollHeight-window.innerHeight;progress.style.width=(max>0?window.scrollY/max*100:0)+"%";$(".site-header").classList.toggle("scrolled",window.scrollY>24)},{passive:true});
 if("IntersectionObserver"in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");io.unobserve(entry.target)}}),{threshold:.12});$$(".reveal").forEach(el=>io.observe(el))}else{$$(".reveal").forEach(el=>el.classList.add("is-visible"))}
