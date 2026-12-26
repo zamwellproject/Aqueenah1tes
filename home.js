@@ -61,6 +61,23 @@ shelfSets.forEach(set=>{
  root.addEventListener("scroll",sync,{passive:true});window.addEventListener("resize",sync);sync();
 });
 
+
+/* Keep the home navigation in sync with the section currently in view. */
+const sectionLinks=[...document.querySelectorAll('.primary-nav a[href^="#"]')];
+const observedSections=sectionLinks.map(link=>({link,section:document.querySelector(link.getAttribute("href"))})).filter(item=>item.section);
+if("IntersectionObserver"in window&&observedSections.length){
+ const sectionObserver=new IntersectionObserver(entries=>{
+  const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+  if(!visible)return;
+  observedSections.forEach(({link,section})=>{
+   const active=section===visible.target;
+   if(active)link.setAttribute("aria-current","location");
+   else link.removeAttribute("aria-current");
+  });
+ },{rootMargin:"-28% 0px -58% 0px",threshold:[0,.15,.35,.6]});
+ observedSections.forEach(({section})=>sectionObserver.observe(section));
+}
+
 const fill=$("#scroll-progress-fill"),siteHeader=$(".site-header");const syncHeader=()=>{const max=document.documentElement.scrollHeight-innerHeight;if(fill)fill.style.width=(max?scrollY/max*100:0)+"%";siteHeader?.classList.toggle("scrolled",scrollY>48)};window.addEventListener("scroll",syncHeader,{passive:true});syncHeader();
 if("IntersectionObserver"in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll(".reveal").forEach(el=>observer.observe(el))}
 $("#newsletter-form")?.addEventListener("submit",e=>{e.preventDefault();const button=e.currentTarget.querySelector("button");if(button){button.textContent="Terima kasih";button.disabled=true}e.currentTarget.reset()});
