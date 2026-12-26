@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b0a">
 <meta name="description" content="AQUEENAH EXCLUSIVE — a considered expression of modest elegance. Explore the editorial collection.">
 <title>AQUEENAH EXCLUSIVE — The Art of Modest Elegance</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://images.unsplash.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
-:root{color-scheme:light;--ink:#171613;--black:#0b0b0a;--paper:#f7f5f0;--gold:#b89a61;--gold-light:#d8c397;--muted:#817d74;--line:rgba(23,22,19,.14);--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",Arial,sans-serif;--wrap:min(1440px,calc(100% - 112px))}
+
+:root{color-scheme:light;--ink:#171613;--black:#0b0b0a;--paper:#f7f5f0;--gold:#b89a61;--gold-light:#d8c397;--muted:#817d74;--line:rgba(23,22,19,.14);--serif:"Cormorant Garamond",Georgia,serif;--sans:"Manrope",Arial,sans-serif;--wrap:min(1440px,calc(100% - 112px))}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}body.locked{overflow:hidden}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}::selection{background:var(--gold-light);color:var(--black)}
 .skip-link{position:fixed;z-index:1000;top:12px;left:12px;padding:12px 16px;background:white;transform:translateY(-150%)}.skip-link:focus{transform:none}
 .announcement{min-height:32px;padding:8px 16px;display:flex;align-items:center;justify-content:center;background:var(--gold);color:#17130c;text-align:center;font-size:9px;font-weight:600;letter-spacing:.19em;text-transform:uppercase}
@@ -66,6 +66,83 @@
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 
+
+/* AQUEENAH interaction and typography refinement */
+:root{--serif:"Cormorant Garamond",Georgia,serif;--sans:"Manrope",Arial,sans-serif;--ease-luxe:cubic-bezier(.2,.72,.18,1)}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{font-family:var(--sans);font-size:13px;letter-spacing:.005em}
+.site-header{transition:height .35s var(--ease-luxe),background .35s,border-color .35s,box-shadow .35s}
+.site-header.scrolled{height:72px;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.brand{font-weight:500;letter-spacing:.19em}
+.primary-nav a{position:relative;padding:10px 0}
+.primary-nav a:after{content:"";position:absolute;left:0;right:100%;bottom:3px;height:1px;background:var(--gold-light);transition:right .35s var(--ease-luxe)}
+.primary-nav a:hover:after,.primary-nav a:focus-visible:after{right:0}
+.hero-media{transition:transform 1.1s var(--ease-luxe),filter .8s}
+.hero h1{font-weight:400;line-height:.86;letter-spacing:-.055em}
+.hero h1 em{font-style:italic}
+.hero-copy{font-size:13px;line-height:2.05}
+.button,.checkout-button,.product-quick,.product-view,.filter-button,.header-action{transition:all .32s var(--ease-luxe)}
+.button:active,.checkout-button:active,.product-quick:active,.product-view:active{transform:scale(.975)}
+.button-gold{box-shadow:0 8px 24px rgba(184,154,97,.12)}
+.button-gold:hover{box-shadow:0 12px 30px rgba(184,154,97,.24)}
+.intro h2,.section-heading h2,.story-content h2,.newsletter h2{font-weight:400;letter-spacing:-.04em}
+.intro p,.story-content p{font-size:12px}
+.collection{padding-top:10px}
+.product-grid{align-items:start;gap:42px 22px}
+.product-card{transform:translateY(0);transition:transform .55s var(--ease-luxe)}
+.product-card:hover{transform:translateY(-8px)}
+.product-image{overflow:hidden}
+.product-image img{transition:transform 1.1s var(--ease-luxe),filter .6s;backface-visibility:hidden}
+.product-card:hover .product-image img{transform:scale(1.065);filter:saturate(.92)}
+.product-save{transition:transform .35s var(--ease-luxe),background .25s,color .25s,box-shadow .25s}
+.product-save:hover{transform:rotate(-8deg) scale(1.08);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.product-details h3{font-size:23px;letter-spacing:-.015em}
+.product-details p{line-height:1.7}
+.product-quick,.product-view{backdrop-filter:blur(12px)}
+.story{overflow:hidden}
+.story-image{transition:filter .8s,transform 1.2s var(--ease-luxe);background-position:center 42%}
+.story:hover .story-image{transform:scale(1.018);filter:saturate(.9)}
+.value-card{transition:transform .45s var(--ease-luxe),border-color .35s}
+.value-card:hover{transform:translateY(-6px);border-color:var(--gold)}
+.value-number{font-size:30px}
+.newsletter-form{transition:border-color .3s}
+.newsletter-form:focus-within{border-color:var(--gold-light)}
+.newsletter-form button{padding:0 5px 0 14px;transition:letter-spacing .25s,color .25s}
+.newsletter-form button:hover{letter-spacing:.2em;color:white}
+.drawer{box-shadow:-24px 0 70px rgba(0,0,0,.14)}
+.bag-item{animation:bag-enter .35s var(--ease-luxe) both}
+.search-panel-inner{transform:translateY(18px);transition:transform .45s var(--ease-luxe)}
+.search-panel.is-open .search-panel-inner{transform:none}
+.search-input{font-weight:400;letter-spacing:-.025em}
+.quick-view{overflow:auto}
+.quick-view-image img{transition:transform 1s var(--ease-luxe)}
+.quick-view.is-open .quick-view-image img{animation:quick-image-in .9s var(--ease-luxe) both}
+.quick-view-content{animation:quick-copy-in .65s .08s var(--ease-luxe) both}
+.toast{border-left:2px solid var(--gold-light);box-shadow:0 14px 42px rgba(0,0,0,.2)}
+.reveal{transform:translateY(30px);transition:opacity .85s ease,transform .85s var(--ease-luxe)}
+@keyframes bag-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes quick-image-in{from{transform:scale(1.045);opacity:.6}to{transform:scale(1);opacity:1}}
+@keyframes quick-copy-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(hover:hover) and (pointer:fine){.product-quick{opacity:0;transform:translateY(12px)}.product-card:hover .product-quick,.product-quick:focus-visible{opacity:1;transform:none}}
+@media(hover:none){.product-quick{opacity:1;transform:none}.product-view{display:none}}
+@media(max-width:680px){
+.site-header.scrolled{height:64px}
+.hero h1{line-height:.88}
+.hero-copy{font-size:12px}
+.product-grid{gap:28px 12px}
+.product-details h3{font-size:20px}
+.story-image{transform:none!important}
+.quick-view{grid-template-columns:1fr;grid-template-rows:minmax(250px,42svh) auto;align-content:start}
+.quick-view-image{height:42svh;min-height:250px}
+.quick-view-content{padding:30px 25px 42px}
+.quick-view-content h2{font-size:48px}
+.quick-view-close{position:fixed;top:16px;right:16px}
+.drawer{padding:22px 20px}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
@@ -104,8 +181,10 @@ const products=[
 {id:"piece-07",name:"The Ayla Outer",category:"outer",description:"An elevated layer for a versatile wardrobe.",image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85",label:"Essential"},
 {id:"piece-08",name:"The Aurelia Abaya",category:"dress",description:"An understated statement for considered occasions.",image:"https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=85",label:"Signature"}
 ];
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const state={bag:[],filter:"all",sort:"featured",saved:new Set(),toastTimer:0,activeProduct:null,heroSlide:0};
+const $=(s,r=document)=>r.querySelector(s),$=(s,r=document)=>[...r.querySelectorAll(s)];
+function readLocalList(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}catch(_){return [];}}
+function writeLocalList(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(_){}}
+const state={bag:readLocalList("aqueenah-bag"),filter:"all",sort:"featured",saved:new Set(readLocalList("aqueenah-wishlist")),toastTimer:0,activeProduct:null,heroSlide:0};
 const slides=[
 {image:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2200&q=88",eyebrow:"The art of understated elegance",title:"Grace in<br><em>every</em> detail.",copy:"Timeless silhouettes, considered details, and a quiet confidence in every piece. Discover a more personal expression of modest elegance.",caption:"New season · Signature edit"},
 {image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=2200&q=88",eyebrow:"A softer kind of statement",title:"Defined by<br><em>quiet</em> confidence.",copy:"Discover refined layers and graceful forms, thoughtfully composed for every chapter of your day.",caption:"The modern wardrobe · Chapter II"},
@@ -119,7 +198,7 @@ $("#bag-count").textContent=state.bag.length;$("#drawer-count").textContent=stat
 if(!state.bag.length){root.innerHTML='<div class="empty-state">Your bag is waiting.</div>';return;}
 root.innerHTML=state.bag.map((id,index)=>{const item=products.find(p=>p.id===id);return '<article class="bag-item"><img src="'+item.image+'" alt=""><div><h3>'+item.name+'</h3><p>Price and availability to be confirmed</p></div><button class="remove-item" type="button" data-remove="'+index+'">Remove</button></article>';}).join("");
 }
-function addToBag(id){const item=products.find(p=>p.id===id);if(!item)return;state.bag.push(id);renderBag();toast(item.name+" added to your bag");}
+function addToBag(id){const item=products.find(p=>p.id===id);if(!item)return;state.bag.push(id);writeLocalList("aqueenah-bag",state.bag);renderBag();toast(item.name+" added to your bag");}
 function renderProducts(query=""){
 let visible=products.filter(p=>(state.filter==="all"||p.category===state.filter)&&(p.name+" "+p.category+" "+p.description).toLowerCase().includes(query.toLowerCase()));
 if(state.sort==="az")visible.sort((a,b)=>a.name.localeCompare(b.name));if(state.sort==="za")visible.sort((a,b)=>b.name.localeCompare(a.name));
@@ -130,9 +209,9 @@ function openQuickView(id){const item=products.find(p=>p.id===id);if(!item)retur
 function setHero(index){state.heroSlide=(index+slides.length)%slides.length;const s=slides[state.heroSlide],hero=$(".hero");hero.classList.add("is-changing");setTimeout(()=>{$(".hero-media").style.backgroundImage='url("'+s.image+'")';$(".hero .eyebrow").textContent=s.eyebrow;$("#hero-title").innerHTML=s.title;$(".hero-copy").textContent=s.copy;$("#hero-caption").textContent=s.caption;$("#hero-index").textContent=String(state.heroSlide+1).padStart(2,"0");hero.classList.remove("is-changing");},220);}
 $$(".filter-button").forEach(button=>button.addEventListener("click",()=>{state.filter=button.dataset.filter;$$(".filter-button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));renderProducts($("#search-input").value);}));
 $("#product-sort").addEventListener("change",event=>{state.sort=event.target.value;renderProducts($("#search-input").value);});
-$("#product-grid").addEventListener("click",event=>{const save=event.target.closest("[data-save]");if(save){const id=save.dataset.save;if(state.saved.has(id))state.saved.delete(id);else state.saved.add(id);save.setAttribute("aria-pressed",String(state.saved.has(id)));toast(state.saved.has(id)?"Saved to your wishlist.":"Removed from wishlist.");return;}const view=event.target.closest("[data-view]");if(view){openQuickView(view.dataset.view);return;}const add=event.target.closest("[data-add]");if(add)addToBag(add.dataset.add);});
+$("#product-grid").addEventListener("click",event=>{const save=event.target.closest("[data-save]");if(save){const id=save.dataset.save;if(state.saved.has(id))state.saved.delete(id);else state.saved.add(id);writeLocalList("aqueenah-wishlist",[...state.saved]);save.setAttribute("aria-pressed",String(state.saved.has(id)));toast(state.saved.has(id)?"Saved to your wishlist.":"Removed from wishlist.");return;}const view=event.target.closest("[data-view]");if(view){openQuickView(view.dataset.view);return;}const add=event.target.closest("[data-add]");if(add)addToBag(add.dataset.add);});
 $("#quick-view-add").addEventListener("click",()=>{if(state.activeProduct)addToBag(state.activeProduct);closePanels();});$("#quick-view-close").addEventListener("click",closePanels);
-$("#drawer-items").addEventListener("click",event=>{const button=event.target.closest("[data-remove]");if(!button)return;state.bag.splice(Number(button.dataset.remove),1);renderBag();toast("Item removed from your bag");});
+$("#drawer-items").addEventListener("click",event=>{const button=event.target.closest("[data-remove]");if(!button)return;state.bag.splice(Number(button.dataset.remove),1);writeLocalList("aqueenah-bag",state.bag);renderBag();toast("Item removed from your bag");});
 $("#bag-open").addEventListener("click",()=>openPanel($("#bag-drawer"),$("#overlay")));$("#bag-close").addEventListener("click",closePanels);$("#overlay").addEventListener("click",closePanels);
 $("#checkout").addEventListener("click",()=>toast("Checkout will be connected after product and payment details are confirmed."));
 $("#search-open").addEventListener("click",()=>openPanel($("#search-panel")));$("#search-close").addEventListener("click",closePanels);
