@@ -654,3 +654,7 @@ html.motion-ready{scrollbar-gutter:stable}
 .product-page a:focus-visible,.product-page button:focus-visible,.product-page summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 @media(max-width:800px){.product-page-main{width:calc(100% - 32px)}.product-page-header{padding-inline:16px}.product-page-header a:not(.brand){font-size:8px}.product-detail-actions{grid-template-columns:minmax(0,1fr) 100px}.product-detail-add{gap:10px}.gallery-zoom{top:12px;right:12px;padding:9px 10px}.product-detail-info h1{font-size:clamp(42px,12vw,54px)}}
 @media(prefers-reduced-motion:reduce){.product-gallery-main img,.related-image-wrap img,.gallery-zoom,.product-detail-add .material-symbols-outlined{transition:none!important}}
+
+.catalog-page .product-view{bottom:10px}
+.catalog-page .product-view .material-symbols-outlined{font-size:14px}
+@media(hover:none){.catalog-page .product-preview{bottom:49px}.catalog-page .product-view{bottom:7px}}
