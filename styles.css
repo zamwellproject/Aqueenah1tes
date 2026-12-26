@@ -732,8 +732,8 @@ html.motion-ready{scrollbar-gutter:stable}
 .catalog-page .product-card:nth-child(2){animation-delay:35ms}.catalog-page .product-card:nth-child(3){animation-delay:70ms}.catalog-page .product-card:nth-child(4){animation-delay:105ms}
 .catalog-page .product-card:nth-child(5){animation-delay:140ms}.catalog-page .product-card:nth-child(6){animation-delay:175ms}.catalog-page .product-card:nth-child(7){animation-delay:210ms}.catalog-page .product-card:nth-child(8){animation-delay:245ms}
 @keyframes catalog-card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.catalog-page .product-image.is-unavailable{display:grid;place-items:center;background:linear-gradient(145deg,#ece8e0,#dfd9ce)}
-.catalog-page .product-image.is-unavailable:before{content:"AQUEENAH EXCLUSIVE";position:absolute;z-index:2;color:#8a806f;font:600 8px Manrope,sans-serif;letter-spacing:.2em}
+.catalog-page .product-image.is-unavailable{display:block;background:linear-gradient(145deg,#ece8e0,#dfd9ce)}
+.catalog-page .product-image.is-unavailable:before{content:"AQUEENAH EXCLUSIVE";position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);color:#8a806f;font:600 8px Manrope,sans-serif;letter-spacing:.2em;white-space:nowrap}
 .catalog-page .product-image img[hidden]{display:none}
 .catalog-page .search-result.image-unavailable{grid-template-columns:54px 1fr 22px}
 .catalog-page .search-result.image-unavailable:before{content:"AQ";display:grid;place-items:center;width:54px;height:66px;background:#e9e5dd;color:#8a806f;font:600 10px Manrope,sans-serif;letter-spacing:.12em}
