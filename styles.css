@@ -609,3 +609,27 @@ html.motion-ready{scrollbar-gutter:stable}
  .shelf-foot{font-size:7px;letter-spacing:.07em}
 }
 @media(prefers-reduced-motion:reduce){.shelf-card-image img,.shelf-controls button{transition:none!important}.shelf-track{scroll-behavior:auto}}
+
+
+/* Iconography correction and shelf interaction polish */
+.shelf-arrow{position:relative;display:inline-block;width:15px;height:15px;flex:0 0 15px;color:currentColor}
+.shelf-arrow-prev:before,.shelf-arrow-next:before{content:"";position:absolute;top:7px;left:2px;width:11px;height:1px;background:currentColor}
+.shelf-arrow-prev:after,.shelf-arrow-next:after{content:"";position:absolute;top:4px;width:6px;height:6px;border-top:1px solid currentColor;border-left:1px solid currentColor}
+.shelf-arrow-prev:after{left:2px;transform:rotate(-45deg)}
+.shelf-arrow-next:after{right:2px;transform:rotate(135deg)}
+.shelf-arrow-up:before{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-top:1px solid currentColor;border-right:1px solid currentColor}
+.shelf-arrow-up:after{content:"";position:absolute;left:2px;bottom:3px;width:12px;height:1px;background:currentColor;transform:rotate(-45deg);transform-origin:right center}
+.shelf-card-open .shelf-arrow{width:16px;height:16px}
+.shelf-progress{height:1px;flex:1;max-width:170px;background:rgba(120,110,94,.22);overflow:hidden;align-self:center}
+.shelf-progress span{display:block;width:100%;height:100%;background:#92784f;transform:scaleX(.08);transform-origin:left;transition:transform .12s linear}
+.shelf-track{cursor:grab;scrollbar-gutter:stable}
+.shelf-track:active{cursor:grabbing}
+.shelf-track:focus-visible{outline:1px solid var(--gold);outline-offset:5px}
+.shelf-card-image{background:linear-gradient(135deg,#e9e5dd,#d8d1c5)}
+.shelf-card-image img{will-change:transform}
+.shelf-card-meta h3 a{transition:color .25s ease}
+.shelf-card-meta h3 a:hover{color:#92784f}
+.shelf-card-open{transition:transform .3s ease,background .3s ease}
+.shelf-card-image:hover .shelf-card-open{transform:translate(2px,-2px);background:#fff}
+@media(max-width:760px){.shelf-progress{max-width:76px}.shelf-foot{align-items:center;flex-wrap:wrap}.shelf-foot>span{max-width:52%}}
+@media(prefers-reduced-motion:reduce){.shelf-progress span,.shelf-card-open,.shelf-card-meta h3 a{transition:none!important}}
