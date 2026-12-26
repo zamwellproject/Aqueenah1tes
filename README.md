@@ -3,17 +3,27 @@
 Luxury editorial storefront frontend for GitHub Pages, built with semantic HTML, modular CSS and vanilla JavaScript.
 
 ## Architecture
-- `index.html` — storefront layout, campaign, catalog, payment information, newsletter, cart, search and Quick View.
+- `index.html` — campaign-led storefront, catalog, payment information, newsletter UI, cart drawer, search and Quick View.
 - `styles.css` — responsive editorial design system, accessibility states, motion and reduced-motion rules.
 - `products.js` — catalog data model, separated from UI logic.
-- `app.js` — filtering, sorting, search, wishlist, Quick View, local cart persistence, subtotal display and hero controls.
+- `app.js` — catalog filters, sorting, search, pagination, wishlist, product comparison, variant selection, quantity controls, local cart persistence and campaign controls.
+
+## Current interaction scope
+- Catalog filtering, sorting and pagination.
+- Search, product detail view, wishlist and comparison (up to three products).
+- Variant selector appears when verified variants exist in a product record.
+- Cart persists in the current browser and supports quantity changes/removal.
+- Product price and subtotal remain explicitly unconfirmed when no verified price exists.
 
 ## Run locally
 Open `index.html` in a browser, or serve the repository root with a static server. GitHub Pages can publish directly from `main / (root)`.
 
-## Important production checklist
-The eight product records retained from the prototype are **illustrative placeholders**, not verified Aqueenah SKUs. Their price, discount, rating, stock, variants, materials, construction details, size charts and tolerance notes are intentionally unset. Replace these with approved catalog records and licensed product photographs before accepting orders.
+## Production requirements — not yet connected
+The eight product records are **illustrative placeholders**, not verified Aqueenah SKUs. Replace names, descriptions, product imagery, price, stock, variants, materials, construction details, size charts and tolerance notes with approved catalog data before accepting orders.
 
-The cart and subtotal are frontend demonstrations; no inventory reservation, order creation, payment processing or customer data service is connected. Newsletter submission currently provides local UI feedback only. Connect a trusted backend/provider before production.
+The cart is a frontend demonstration. It does not reserve inventory, create orders, process payments, authenticate customers or store orders on a server. Newsletter submission provides local UI feedback only. Connect a trusted backend/provider before production.
 
-Payment information describes the requested methods and H+2 dispatch target, but actual account details, payment links, international shipping availability, terms, returns, CS phone/WhatsApp and policy URLs must be confirmed by the store owner. Never publish unverified bank details.
+Payment methods and the H+2 dispatch target are informational only. Actual account details, payment links, international shipping availability, terms, returns, customer-care contact details and policy URLs must be confirmed by the store owner. Never publish unverified bank details.
+
+## Accessibility and performance
+Semantic controls, keyboard dismissal, visible state labels, lazy-loaded catalog imagery and reduced-motion handling are included. Verify image licensing, image quality, mobile Safari behavior, keyboard navigation and contrast before launch.
