@@ -43,7 +43,6 @@
   if (reduce || !gsap) return;
   try {
     if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
-    const trigger = window.ScrollTrigger ? { scrollTrigger: { trigger: null, start: "top 86%", once: true } } : {};
     const reveal = (selector, vars = {}) => {
       document.querySelectorAll(selector).forEach((element, index) => {
         if (element.dataset.motionReady === "true") return;
@@ -78,6 +77,7 @@
       }
     }
 
+    reveal("[data-reveal]", { stagger: 0.08, y: 24, duration: 0.85 });
     reveal(".intro > *", { stagger: 0.09, y: 22 });
     reveal(".category-edit-heading > *", { stagger: 0.08, y: 22 });
     reveal(".category-tile", { stagger: 0.1, y: 30, duration: 1 });
