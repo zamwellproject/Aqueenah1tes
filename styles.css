@@ -58,3 +58,29 @@
 .compare-table-wrap{overflow:auto;margin-top:24px}.compare-table{width:100%;border-collapse:collapse;text-align:left;font-size:11px}.compare-table th,.compare-table td{padding:16px;border-bottom:1px solid var(--line);min-width:140px;vertical-align:top}.compare-table thead th{font:400 22px var(--serif)}
 @media(max-width:760px){.saved-filter{align-self:flex-start}.compare-bar{width:calc(100% - 24px);justify-content:space-between;gap:8px;bottom:10px;padding:10px}.compare-bar span{max-width:42%;line-height:1.4}.compare-bar button{padding:9px 8px;font-size:8px}.compare-panel{inset:2vh 2vw;padding:18px}.compare-panel-head h2{font-size:29px}.catalog-pagination{gap:12px}.catalog-pagination button{padding:10px}}
 @media(prefers-reduced-motion:reduce){.compare-panel{transition:none}}
+
+/* Editorial category discovery and icon system */
+.material-symbols-outlined{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"liga";-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24}
+.icon-action{display:inline-flex;align-items:center;gap:8px}.icon-action>.material-symbols-outlined{font-size:19px}.action-word{font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+.category-edit{padding:32px 0 118px}
+.category-edit-heading{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:28px}
+.category-edit-heading h2{margin:12px 0 0;font:400 clamp(42px,5.2vw,72px)/1 var(--serif);letter-spacing:-.035em}
+.category-edit-heading h2 em{color:#9d8253}
+.category-edit-heading>p{max-width:370px;margin:0 0 5px;color:var(--muted);font-size:11px;line-height:2}
+.category-editorial-grid{display:grid;grid-template-columns:1.18fr .82fr .82fr;grid-template-rows:270px 270px;gap:14px}
+.category-tile{position:relative;display:block;overflow:hidden;padding:0;border:0;text-align:left;background:#d9d4ca;color:white;isolation:isolate}
+.category-tile-large{grid-row:span 2}
+.category-tile-wide{grid-column:2/4}
+.category-tile:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(9,9,8,.72),transparent 58%);pointer-events:none}
+.category-tile img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.65,.2,1),filter .6s;filter:saturate(.72)}
+.category-tile:hover img,.category-tile:focus-visible img{transform:scale(1.055);filter:saturate(.95)}
+.category-tile-overlay{position:absolute;z-index:2;left:24px;right:22px;bottom:22px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px}
+.category-tile-overlay small{grid-column:1/-1;font-size:8px;letter-spacing:.2em;color:rgba(255,255,255,.76)}
+.category-tile-overlay strong{font:400 clamp(28px,3vw,43px)/1 var(--serif)}
+.category-tile-overlay i{font-size:20px;padding:9px;border:1px solid rgba(255,255,255,.55);border-radius:50%;transition:transform .3s,background .3s}
+.category-tile:hover .category-tile-overlay i{transform:rotate(45deg);background:var(--gold);color:#171613;border-color:var(--gold)}
+.category-tile:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+@media(max-width:760px){
+ .site-header{grid-template-columns:1fr auto;padding-inline:20px}.primary-nav{grid-column:1/-1}.header-tools{gap:14px}.icon-action>.material-symbols-outlined{font-size:20px}.action-word{display:none}.category-edit{padding:10px 0 78px}.category-edit-heading{display:block;margin-bottom:20px}.category-edit-heading>p{margin-top:16px;max-width:440px}.category-editorial-grid{grid-template-columns:1fr 1fr;grid-template-rows:260px 190px 190px;gap:9px}.category-tile-large{grid-row:span 2}.category-tile-wide{grid-column:1/-1}.category-tile-overlay{left:13px;right:12px;bottom:13px}.category-tile-overlay strong{font-size:28px}.category-tile-overlay i{font-size:17px;padding:7px}
+}
+@media(max-width:380px){.category-editorial-grid{grid-template-rows:220px 165px 165px}.category-tile-overlay strong{font-size:24px}.category-tile-overlay small{font-size:7px}}
