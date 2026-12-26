@@ -49,9 +49,9 @@
         element.dataset.motionReady = "true";
         element.classList.add("motion-reveal");
         gsap.fromTo(element,
-          { autoAlpha: 0, y: vars.y ?? 28 },
+          { autoAlpha: 0, y: vars.y ?? 28, scale: vars.scale ?? 1 },
           {
-            autoAlpha: 1, y: 0, duration: vars.duration ?? 0.9,
+            autoAlpha: 1, y: 0, scale: 1, duration: vars.duration ?? 0.9,
             delay: Math.min(index * (vars.stagger ?? 0.07), 0.28),
             ease: "power3.out",
             ...(window.ScrollTrigger ? { scrollTrigger: { trigger: element, start: "top 88%", once: true } } : {})
@@ -110,7 +110,7 @@
 
     const productRoot = document.querySelector("#product-grid");
     if (productRoot) {
-      const animateCards = () => reveal("#product-grid .product-card", { stagger: 0.055, y: 24, duration: 0.65 });
+      const animateCards = () => reveal("#product-grid .product-card", { stagger: 0.07, y: 22, scale: 0.985, duration: 0.72 });
       animateCards();
       const observer = new MutationObserver(animateCards);
       observer.observe(productRoot, { childList: true });
