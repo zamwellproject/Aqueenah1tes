@@ -145,3 +145,10 @@ a.search-result{display:flex;justify-content:space-between;align-items:center;ga
 a.search-result span{color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
 a.search-result:hover{color:#8c7041}
 @media(max-width:700px){.catalog-empty{min-height:270px;padding:30px 24px}.catalog-empty h3{font-size:39px}}
+
+/* Refined catalogue controls */
+.filter-button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.filter-count{min-width:17px;height:17px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border-radius:20px;background:rgba(23,22,19,.06);color:#918a7e;font-size:8px;letter-spacing:0;transition:background .2s,color .2s}
+.filter-button[aria-pressed=true] .filter-count{background:var(--gold);color:#17130c}
+.sort-select:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.filters{width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:0 0 10px;gap:18px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.filter-button{flex:0 0 auto;scroll-snap-align:start}.collection-tools{gap:12px}.collection-note{margin-right:auto}}
