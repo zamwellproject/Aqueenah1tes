@@ -70,8 +70,8 @@ $("#product-grid").addEventListener("click",e=>{
  const view=e.target.closest("[data-view]");if(view){openQuickView(view.dataset.view);return}
  const add=e.target.closest("[data-add]");if(add)addToBag(add.dataset.add);
 });
-$("#catalog-pagination")?.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b||b.disabled)return;state.page=Number(b.dataset.page);renderProducts();$("#collection").scrollIntoView({behavior:"smooth",block:"start"})});
 document.addEventListener("click",e=>{
+ const pageButton=e.target.closest("[data-page]");if(pageButton&&!pageButton.disabled){state.page=Number(pageButton.dataset.page);renderProducts();$("#collection").scrollIntoView({behavior:"smooth",block:"start"})}
  if(e.target.closest("#compare-open"))showCompare();
  if(e.target.closest("#compare-clear")){state.compare.clear();persist("aqueenah-compare",[]);updateCompareBar();renderProducts()}
  if(e.target.closest("#compare-close")){$("#compare-panel").classList.remove("is-open");document.body.classList.remove("locked")}
