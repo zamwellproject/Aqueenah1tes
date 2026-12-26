@@ -129,7 +129,7 @@ $("#product-sort").addEventListener("change",e=>{state.sort=e.target.value;state
 $(".category-tile").forEach(tile=>tile.addEventListener("click",()=>{
  const category=tile.dataset.categoryShort;state.filter=category;state.page=1;
  $(".filter-button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter===category)));
- renderProducts();$("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});
+ renderProducts();if(window.aqueenahLenis)window.aqueenahLenis.scrollTo($("#collection"),{offset:-12,duration:1.05});else $("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});
 }));
 $("#menu-toggle").addEventListener("click",()=>{const nav=$("#primary-nav"),expanded=$("#menu-toggle").getAttribute("aria-expanded")==="true";$("#menu-toggle").setAttribute("aria-expanded",String(!expanded));nav.classList.toggle("is-open",!expanded)});
 $$(".primary-nav a").forEach(a=>a.addEventListener("click",()=>{$("#primary-nav").classList.remove("is-open");$("#menu-toggle").setAttribute("aria-expanded","false")}));
