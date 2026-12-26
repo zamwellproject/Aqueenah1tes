@@ -73,8 +73,28 @@
       }
       if (meta) gsap.fromTo(meta, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.7, ease: "power2.out" });
       if (media && window.ScrollTrigger) {
-        gsap.to(media, { scale: 1.12, yPercent: 7, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.7 } });
+        gsap.to(media, { scale: 1.16, yPercent: 10, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.8 } });
       }
+    }
+
+    // Editorial image parallax: restrained depth, only while each image is in view.
+    if (window.ScrollTrigger) {
+      document.querySelectorAll(".category-tile img, .story-image img").forEach(image => {
+        if (image.dataset.parallaxReady === "true") return;
+        image.dataset.parallaxReady = "true";
+        gsap.fromTo(image,
+          { yPercent: -5, scale: 1.08 },
+          {
+            yPercent: 5, scale: 1.12, ease: "none",
+            scrollTrigger: {
+              trigger: image.closest(".category-tile, .story-image") || image,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.65
+            }
+          }
+        );
+      });
     }
 
     reveal("[data-reveal]", { stagger: 0.08, y: 24, duration: 0.85 });
