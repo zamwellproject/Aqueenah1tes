@@ -62,7 +62,7 @@ function renderProducts(query=state.search){
  state.search=query;const list=filteredProducts(query),pages=Math.max(1,Math.ceil(list.length/state.pageSize));state.page=Math.min(state.page,pages);syncCatalogControls(list);
  const start=(state.page-1)*state.pageSize,visible=list.slice(start,start+state.pageSize);
  $("#collection-count").textContent=list.length+" produk";
- $("#product-grid").innerHTML=visible.length?visible.map(p=>'<article class="product-card"><div class="product-image"><img src="'+safe(p.image)+'" alt="'+safe(p.name)+'" loading="lazy" width="900" height="1200"><span class="product-label">'+safe(p.label||"Aqueenah")+'</span><button class="product-save" type="button" data-save="'+p.id+'" aria-label="Simpan '+safe(p.name)+'" aria-pressed="'+state.saved.has(p.id)+'">'+(state.saved.has(p.id)?"Tersimpan":"Simpan")+'</button><button class="product-compare" type="button" data-compare="'+p.id+'" aria-pressed="'+state.compare.has(p.id)+'">'+(state.compare.has(p.id)?"Dipilih":"Bandingkan")+'</button><a class="product-view" href="product.html?id='+encodeURIComponent(p.id)+'">Lihat detail</a><button class="product-quick" type="button" data-add="'+p.id+'">Tambah ke tas <span aria-hidden="true">+</span></button></div><div class="product-details"><div><h3>'+safe(p.name)+'</h3><p>'+safe(categories[p.category]||p.category)+'</p></div><span class="product-price">'+(p.price?money(p.price):"Harga segera")+'</span></div></article>').join(""):'<div class="catalog-empty"><span class="catalog-empty-index">AQ / COLLECTION</span><h3>'+(state.showSaved?"Belum ada produk tersimpan":state.filter!=="all"?"Kurasi kategori ini sedang disiapkan":"Belum ada produk yang cocok")+'</h3><p>'+(state.showSaved?"Simpan produk melalui tombol pada kartu produk untuk menemukannya kembali di sini.":state.filter!=="all"?"Koleksi untuk kategori ini akan ditampilkan setelah materi produk resminya tersedia. Jelajahi koleksi lain sementara ini.":"Coba kata kunci lain atau tampilkan seluruh koleksi.")+'</p><button type="button" class="catalog-reset" data-reset-catalog>Jelajahi semua koleksi <span aria-hidden="true">↗</span></button></div>';
+ $("#product-grid").innerHTML=visible.length?visible.map(p=>'<article class="product-card"><div class="product-image"><img src="'+safe(p.image)+'" alt="'+safe(p.name)+'" loading="lazy" decoding="async" width="900" height="1200"><span class="product-label">'+safe(p.label||"Aqueenah")+'</span><button class="product-save" type="button" data-save="'+p.id+'" aria-label="Simpan '+safe(p.name)+'" aria-pressed="'+state.saved.has(p.id)+'">'+(state.saved.has(p.id)?"Tersimpan":"Simpan")+'</button><button class="product-compare" type="button" data-compare="'+p.id+'" aria-pressed="'+state.compare.has(p.id)+'">'+(state.compare.has(p.id)?"Dipilih":"Bandingkan")+'</button><a class="product-view" href="product.html?id='+encodeURIComponent(p.id)+'">Lihat detail</a><button class="product-quick" type="button" data-add="'+p.id+'">Tambah ke tas <span aria-hidden="true">+</span></button></div><div class="product-details"><div><h3>'+safe(p.name)+'</h3><p>'+safe(categories[p.category]||p.category)+'</p></div><span class="product-price">'+(p.price?money(p.price):"Harga segera")+'</span></div></article>').join(""):'<div class="catalog-empty"><span class="catalog-empty-index">AQ / COLLECTION</span><h3>'+(state.showSaved?"Belum ada produk tersimpan":state.filter!=="all"?"Kurasi kategori ini sedang disiapkan":"Belum ada produk yang cocok")+'</h3><p>'+(state.showSaved?"Simpan produk melalui tombol pada kartu produk untuk menemukannya kembali di sini.":state.filter!=="all"?"Koleksi untuk kategori ini akan ditampilkan setelah materi produk resminya tersedia. Jelajahi koleksi lain sementara ini.":"Coba kata kunci lain atau tampilkan seluruh koleksi.")+'</p><button type="button" class="catalog-reset" data-reset-catalog>Jelajahi semua koleksi <span aria-hidden="true">↗</span></button></div>';
  let pager=$("#catalog-pagination");if(!pager){pager=document.createElement("nav");pager.id="catalog-pagination";pager.className="catalog-pagination";pager.setAttribute("aria-label","Halaman katalog");$("#product-grid").after(pager)}
  pager.innerHTML=pages>1?'<button type="button" data-page="'+(state.page-1)+'" '+(state.page===1?"disabled":"")+' aria-label="Halaman sebelumnya">Sebelumnya</button><span>Halaman '+state.page+' dari '+pages+'</span><button type="button" data-page="'+(state.page+1)+'" '+(state.page===pages?"disabled":"")+' aria-label="Halaman berikutnya">Berikutnya</button>':"";
  updateCompareBar();
@@ -131,8 +131,24 @@ $(".category-tile").forEach(tile=>tile.addEventListener("click",()=>{
  $(".filter-button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter===category)));
  renderProducts();if(window.aqueenahLenis)window.aqueenahLenis.scrollTo($("#collection"),{offset:-12,duration:1.05});else $("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});
 }));
-$("#menu-toggle").addEventListener("click",()=>{const nav=$("#primary-nav"),expanded=$("#menu-toggle").getAttribute("aria-expanded")==="true";$("#menu-toggle").setAttribute("aria-expanded",String(!expanded));nav.classList.toggle("is-open",!expanded)});
-$$(".primary-nav a").forEach(a=>a.addEventListener("click",()=>{$("#primary-nav").classList.remove("is-open");$("#menu-toggle").setAttribute("aria-expanded","false")}));
+const menuButton=$("#menu-toggle"),primaryNav=$("#primary-nav"),menuIcon=menuButton.querySelector(".material-symbols-outlined");
+function setMobileMenu(open,restoreFocus=false){
+ menuButton.setAttribute("aria-expanded",String(open));
+ menuButton.setAttribute("aria-label",open?"Tutup navigasi":"Buka navigasi");
+ primaryNav.classList.toggle("is-open",open);
+ document.body.classList.toggle("nav-open",open);
+ if(menuIcon)menuIcon.textContent=open?"close":"menu";
+ if(open){window.setTimeout(()=>primaryNav.querySelector("a")?.focus(),80)}
+ else if(restoreFocus)menuButton.focus();
+}
+menuButton.addEventListener("click",()=>setMobileMenu(menuButton.getAttribute("aria-expanded")!=="true"));
+$$("#primary-nav a").forEach(a=>a.addEventListener("click",()=>setMobileMenu(false)));
+document.addEventListener("click",event=>{
+ if(menuButton.getAttribute("aria-expanded")!=="true")return;
+ if(!primaryNav.contains(event.target)&&!menuButton.contains(event.target))setMobileMenu(false);
+});
+window.matchMedia("(min-width: 701px)").addEventListener("change",event=>{if(event.matches)setMobileMenu(false)});
+
 $("#newsletter-form").addEventListener("submit",e=>{e.preventDefault();toast("Formulir siap. Integrasi layanan email belum diaktifkan.");e.target.reset()});
 const slides=[
  {image:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2200&q=88",eyebrow:"Beauty in piety",title:"A Queen<br><em>in Jannah.</em>",copy:"Busana muslimah syar’i yang dirancang dengan ketenangan, keanggunan, dan perhatian pada setiap detail.",caption:"Aqueenah Exclusive · Cikarang Utara",position:"center 37%"},
@@ -196,7 +212,7 @@ document.addEventListener("visibilitychange",()=>document.hidden?stopHero():star
 slides.slice(1).forEach(slide=>{const image=new Image();image.src=slide.image;});
 resetHeroProgress();
 startHero();
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePanels();$("#compare-panel")?.classList.remove("is-open");document.body.classList.remove("locked")}if(e.key==="ArrowRight"&&!document.body.classList.contains("locked"))setHero(state.heroSlide+1);if(e.key==="ArrowLeft"&&!document.body.classList.contains("locked"))setHero(state.heroSlide-1)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(menuButton.getAttribute("aria-expanded")==="true")setMobileMenu(false,true);closePanels();$("#compare-panel")?.classList.remove("is-open");document.body.classList.remove("locked")}if(e.key==="ArrowRight"&&!document.body.classList.contains("locked")&&menuButton.getAttribute("aria-expanded")!=="true")setHero(state.heroSlide+1);if(e.key==="ArrowLeft"&&!document.body.classList.contains("locked")&&menuButton.getAttribute("aria-expanded")!=="true")setHero(state.heroSlide-1)});
 const progress=$("#scroll-progress-fill");window.addEventListener("scroll",()=>{const max=document.documentElement.scrollHeight-window.innerHeight;progress.style.width=(max>0?window.scrollY/max*100:0)+"%";$(".site-header").classList.toggle("scrolled",window.scrollY>24)},{passive:true});
 if("IntersectionObserver"in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");io.unobserve(entry.target)}}),{threshold:.12});$$(".reveal").forEach(el=>io.observe(el))}else{$$(".reveal").forEach(el=>el.classList.add("is-visible"))}
 persist("aqueenah-bag",state.bag);renderProducts();renderBag();
