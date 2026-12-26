@@ -15,7 +15,7 @@ function subtotal(){return state.bag.reduce((sum,id)=>sum+(products.find(p=>p.id
 function renderBag(){
  $("#bag-count").textContent=state.bag.length;$("#drawer-count").textContent=state.bag.length;
  const priced=state.bag.length&&state.bag.every(id=>Number.isFinite(products.find(p=>p.id===id)?.price));
- $("#cart-subtotal").textContent=priced?money(subtotal()):"Menunggu harga";
+ $("#cart-subtotal").textContent=!state.bag.length?money(0):(priced?money(subtotal()):"Menunggu harga");
  const root=$("#drawer-items");
  if(!state.bag.length){root.innerHTML='<div class="empty-state">Tas belanja Anda masih kosong.</div>';return}
  root.innerHTML=state.bag.map((id,index)=>{const p=products.find(x=>x.id===id);return '<article class="bag-item"><img src="'+safe(p.image)+'" alt=""><div><h3>'+safe(p.name)+'</h3><p>'+(p.price?money(p.price):"Harga menunggu konfirmasi")+'</p></div><button class="remove-item" type="button" data-remove="'+index+'">Hapus</button></article>'}).join("");
@@ -30,7 +30,7 @@ function renderProducts(query=""){
 function openQuickView(id){
  const p=products.find(x=>x.id===id);if(!p)return;state.activeProduct=id;
  $("#quick-view-image").src=p.image;$("#quick-view-image").alt=p.name;$("#quick-view-title").textContent=p.name;$("#quick-view-description").textContent=p.description;
- const specs=[["Kategori",categories[p.category]||p.category],["Harga",p.price?money(p.price):"Belum dikonfirmasi"],["Harga normal",p.originalPrice?money(p.originalPrice):"Belum tersedia"],["Rating",p.rating??"Belum tersedia"],["Stok",p.stock==="unverified"?"Menunggu verifikasi":p.stock],["Material",p.material||"Detail material akan dilengkapi"],["Konstruksi",(p.construction||[]).join(", ")||"Menunggu spesifikasi resmi"],["Varian",(p.variants||[]).map(v=>v.label||v.name).join(" · ")||"Menunggu data ukuran/warna"],["Size chart",(p.sizeChart||[]).length?"Tersedia":"Menunggu data ukuran"]];
+ const specs=[["Kategori",categories[p.category]||p.category],["Harga diskon",p.price?money(p.price):"Belum dikonfirmasi"],["Harga normal",p.originalPrice?money(p.originalPrice):"Belum tersedia"],["Rating",p.rating??"Belum tersedia"],["Stok",p.stock==="unverified"?"Menunggu verifikasi":p.stock],["Material",p.material||"Detail material akan dilengkapi"],["Konstruksi",(p.construction||[]).join(", ")||"Menunggu spesifikasi resmi"],["Varian",(p.variants||[]).map(v=>v.label||v.name).join(" · ")||"Menunggu data ukuran/warna"],["Size chart",(p.sizeChart||[]).length?"Tersedia":"Menunggu data ukuran"],["Catatan toleransi",(p.notes||[]).join(" · ")||"Menunggu catatan ukuran/warna resmi"]];
  $("#quick-view-specs").innerHTML=specs.map(([k,v])=>'<div class="spec-row"><span>'+safe(k)+'</span><strong>'+safe(v)+'</strong></div>').join("");openPanel($("#quick-view"));
 }
 $$(".filter-button").forEach(b=>b.addEventListener("click",()=>{state.filter=b.dataset.filter;$$(".filter-button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderProducts($("#search-input").value)}));
