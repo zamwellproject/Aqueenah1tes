@@ -835,3 +835,36 @@ html.motion-ready{scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){
  .site-header,.primary-nav a:after{transition:none!important}
 }
+
+
+/* Refined motion language — restrained easing, layered depth, calm feedback */
+:root{--ease-elegant:cubic-bezier(.22,1,.36,1);--ease-settle:cubic-bezier(.2,.72,.24,1)}
+html{scroll-padding-top:112px}
+.site-header{will-change:width,transform,background,box-shadow}
+.site-header.scrolled{transform:translateZ(0)}
+.primary-nav a[aria-current="location"]{color:var(--gold-light)}
+.primary-nav a[aria-current="location"]:after{transform:scaleX(1)}
+.button,.text-link,.catalog-editorial-link,.category-tile,.shelf-card-image,.hero-arrow,.header-action{transition-timing-function:var(--ease-elegant)}
+.button{transition-duration:.42s}
+.button:hover{transform:translateY(-2px)}
+.category-tile{isolation:isolate}
+.category-tile img,.catalog-editorial-image img,.story-image{will-change:transform}
+.category-tile:after{transition:opacity .65s var(--ease-elegant)}
+.category-tile:hover img{transform:scale(1.035)}
+.shelf-card-image img{transition:transform 1.05s var(--ease-elegant),filter .65s var(--ease-elegant)}
+.shelf-card:hover .shelf-card-image img{transform:scale(1.045);filter:saturate(.92)}
+.shelf-card-open{transition:transform .45s var(--ease-elegant),background .35s,color .35s}
+.shelf-card:hover .shelf-card-open{transform:translate(2px,-2px)}
+.catalog-editorial-link{transition:gap .4s var(--ease-elegant),color .3s}
+.catalog-editorial-link:hover{gap:21px}
+.story-image{background-size:cover}
+.reveal{transition:opacity .9s var(--ease-elegant),transform .9s var(--ease-elegant)}
+@media(max-width:760px){
+ .site-header{transform-origin:top center}
+ .primary-nav{transition:opacity .32s var(--ease-elegant),transform .42s var(--ease-elegant),visibility .32s}
+ .primary-nav:not(.is-open){opacity:0;visibility:hidden;transform:translateY(-8px);display:flex;pointer-events:none}
+ .primary-nav.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .site-header,.button,.category-tile,.category-tile img,.shelf-card-image img,.shelf-card-open,.catalog-editorial-link,.reveal{transition:none!important;transform:none!important}
+}
