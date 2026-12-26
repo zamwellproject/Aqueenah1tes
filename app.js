@@ -35,8 +35,24 @@ function filteredProducts(query=state.search){
  if(state.sort==="price-high")list.sort((a,b)=>(b.price??-1)-(a.price??-1));
  return list;
 }
+function syncCatalogControls(list){
+ $('.filter-button').forEach(button=>{
+  const key=button.dataset.filter;
+  const count=key==='all'?products.length:products.filter(product=>product.category===key).length;
+  let badge=button.querySelector('.filter-count');
+  if(!badge){badge=document.createElement('span');badge.className='filter-count';button.append(badge)}
+  badge.textContent=String(count);
+  button.setAttribute('aria-label',(categories[key]||key)+', '+count+' produk');
+ });
+ const sort=$('#product-sort');
+ if(sort){
+  const hasPrices=products.some(product=>Number.isFinite(product.price)&&product.price>0);
+  for(const option of sort.options){if(option.value==='price-low'||option.value==='price-high'){option.disabled=!hasPrices;option.textContent=hasPrices?(option.value==='price-low'?'Harga: terendah':'Harga: tertinggi'):'Harga: data belum tersedia'}}
+  if(!hasPrices&&(state.sort==='price-low'||state.sort==='price-high')){state.sort='featured';sort.value='featured'}
+ }
+}
 function renderProducts(query=state.search){
- state.search=query;const list=filteredProducts(query),pages=Math.max(1,Math.ceil(list.length/state.pageSize));state.page=Math.min(state.page,pages);
+ state.search=query;const list=filteredProducts(query),pages=Math.max(1,Math.ceil(list.length/state.pageSize));state.page=Math.min(state.page,pages);syncCatalogControls(list);
  const start=(state.page-1)*state.pageSize,visible=list.slice(start,start+state.pageSize);
  $("#collection-count").textContent=list.length+" produk";
  $("#product-grid").innerHTML=visible.length?visible.map(p=>'<article class="product-card"><div class="product-image"><img src="'+safe(p.image)+'" alt="'+safe(p.name)+'" loading="lazy" width="900" height="1200"><span class="product-label">'+safe(p.label||"Aqueenah")+'</span><button class="product-save" type="button" data-save="'+p.id+'" aria-label="Simpan '+safe(p.name)+'" aria-pressed="'+state.saved.has(p.id)+'">'+(state.saved.has(p.id)?"Tersimpan":"Simpan")+'</button><button class="product-compare" type="button" data-compare="'+p.id+'" aria-pressed="'+state.compare.has(p.id)+'">'+(state.compare.has(p.id)?"Dipilih":"Bandingkan")+'</button><a class="product-view" href="product.html?id='+encodeURIComponent(p.id)+'">Lihat detail</a><button class="product-quick" type="button" data-add="'+p.id+'">Tambah ke tas <span aria-hidden="true">+</span></button></div><div class="product-details"><div><h3>'+safe(p.name)+'</h3><p>'+safe(categories[p.category]||p.category)+'</p></div><span class="product-price">'+(p.price?money(p.price):"Harga segera")+'</span></div></article>').join(""):'<div class="catalog-empty"><span class="catalog-empty-index">AQ / COLLECTION</span><h3>'+(state.showSaved?"Belum ada produk tersimpan":state.filter!=="all"?"Kurasi kategori ini sedang disiapkan":"Belum ada produk yang cocok")+'</h3><p>'+(state.showSaved?"Simpan produk melalui tombol pada kartu produk untuk menemukannya kembali di sini.":state.filter!=="all"?"Koleksi untuk kategori ini akan ditampilkan setelah materi produk resminya tersedia. Jelajahi koleksi lain sementara ini.":"Coba kata kunci lain atau tampilkan seluruh koleksi.")+'</p><button type="button" class="catalog-reset" data-reset-catalog>Jelajahi semua koleksi <span aria-hidden="true">↗</span></button></div>';
