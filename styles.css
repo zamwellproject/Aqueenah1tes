@@ -907,3 +907,18 @@ html{scroll-padding-top:112px}
  .product-gallery-main img,.product-related-card img,.product-related-card .material-symbols-outlined,.image-lightbox,.image-lightbox img{transition:none!important;transform:none!important}
  .product-detail-accordions details>p,.product-detail-accordions details>ul{animation:none!important}
 }
+
+
+/* Product detail header: a restrained floating masthead after the first scroll */
+.product-page-header{position:sticky;top:0;z-index:40;transition:top .42s cubic-bezier(.2,.65,.2,1),width .42s cubic-bezier(.2,.65,.2,1),height .42s cubic-bezier(.2,.65,.2,1),margin .42s cubic-bezier(.2,.65,.2,1),border-radius .42s cubic-bezier(.2,.65,.2,1),background .42s ease,box-shadow .42s ease}
+.product-page-header.is-floating{top:12px;width:calc(100% - 32px);height:66px;margin:0 auto;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(15,14,12,.88);box-shadow:0 14px 42px rgba(0,0,0,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.product-page-header.is-floating{padding-inline:clamp(20px,4vw,58px)}
+.product-page-header a{transition:opacity .25s ease,color .25s ease}
+.product-page-header a:hover{opacity:.76}
+@media(max-width:600px){
+ .product-page-header{height:74px;padding-inline:20px}
+ .product-page-header.is-floating{top:9px;width:calc(100% - 18px);height:62px;padding-inline:18px;border-radius:18px}
+ .product-page-header .brand{font-size:17px}
+ .product-page-header a:not(.brand){font-size:8px;letter-spacing:.1em}
+}
+@media(prefers-reduced-motion:reduce){.product-page-header,.product-page-header a{transition:none}}
