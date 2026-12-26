@@ -9,6 +9,15 @@
   const gsap = window.gsap;
   const Lenis = window.Lenis;
   const hasTrigger = !!(gsap && window.ScrollTrigger);
+  // Mark the current destination without overriding section-aware home links.
+  const currentPath = window.location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".primary-nav a[href]").forEach(link => {
+    const href = link.getAttribute("href") || "";
+    if (!href.startsWith("#") && href.split("?")[0] === currentPath) {
+      link.setAttribute("aria-current", "page");
+    }
+  });
+
 
   if (!reduce && Lenis) {
     try {
