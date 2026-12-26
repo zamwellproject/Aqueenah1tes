@@ -3,14 +3,17 @@
 Luxury editorial storefront frontend for GitHub Pages, built with semantic HTML, modular CSS and vanilla JavaScript.
 
 ## Architecture
-- `index.html` — campaign-led storefront, catalog, payment information, newsletter UI, cart drawer, search and Quick View.
+- `index.html` — campaign-led storefront, catalog, payment information, newsletter UI, cart drawer and search.
+- `product.html` — dedicated product detail page, opened with `product.html?id=<product-id>`.
+- `product-page.js` — renders product information, variant selector (when available), quantity control, accordions, related products and adds items to the shared browser cart.
 - `styles.css` — responsive editorial design system, accessibility states, motion and reduced-motion rules.
 - `products.js` — catalog data model, separated from UI logic.
 - `app.js` — catalog filters, sorting, search, pagination, wishlist, product comparison, variant selection, quantity controls, local cart persistence and campaign controls.
 
 ## Current interaction scope
 - Catalog filtering, sorting and pagination.
-- Search, product detail view, wishlist and comparison (up to three products).
+- Search, dedicated product detail page, wishlist and comparison (up to three products).
+- Product detail pages share the same `products.js` data source and the same local browser cart as the storefront.
 - Variant selector appears when verified variants exist in a product record.
 - Cart persists in the current browser and supports quantity changes/removal.
 - Product price and subtotal remain explicitly unconfirmed when no verified price exists.
@@ -27,3 +30,7 @@ Payment methods and the H+2 dispatch target are informational only. Actual accou
 
 ## Accessibility and performance
 Semantic controls, keyboard dismissal, visible state labels, lazy-loaded catalog imagery and reduced-motion handling are included. Verify image licensing, image quality, mobile Safari behavior, keyboard navigation and contrast before launch.
+
+
+## Admin dashboard — planned, not available yet
+There is currently **no admin dashboard or admin login route** in this frontend. Product records in `products.js` are static demo data. The next admin phase requires a backend with authenticated admin accounts and role checks, a protected database for products and orders, and server-side validation. A frontend-only password or hidden URL is not secure. Once implemented, the dashboard will be reached from a dedicated route such as `/admin/` (the exact public URL will be documented after deployment); admin credentials will be created through the backend provider, not hard-coded in this repository.
