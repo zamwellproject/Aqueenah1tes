@@ -19,7 +19,8 @@
         smoothWheel: true,
         syncTouch: false,
         wheelMultiplier: 0.9,
-        touchMultiplier: 1
+        touchMultiplier: 1,
+        anchors: true
       });
       document.documentElement.classList.add("lenis", "lenis-smooth");
       if (gsap) {
