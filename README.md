@@ -1,19 +1,29 @@
 # AQUEENAH EXCLUSIVE — Frontend
 
-A static, responsive editorial storefront preview designed for GitHub Pages.
+Luxury editorial storefront prototype for GitHub Pages.
+
+## Current implementation
+- Responsive editorial homepage with a black, warm-white, and champagne-gold visual system.
+- Refined serif/sans-serif typography, cinematic hero, editorial campaign section, and restrained motion.
+- Product collection with category filters and responsive product cards.
+- Shopping-bag drawer, add/remove interactions, live item count, and search panel.
+- Mobile navigation, newsletter preview feedback, scroll reveals, keyboard dismissal, and reduced-motion support.
+- Inline CSS and JavaScript in `index.html` are the live GitHub Pages implementation. This keeps the published page from breaking when a separate asset path is misconfigured.
 
 ## Files
-- index.html — semantic page structure and metadata
-- styles.css — responsive design system, typography, layout, motion, and accessibility states
-- app.js — collection filtering, search preview, mobile navigation, shopping-bag preview, and UI feedback
+- `index.html` — current self-contained published storefront.
+- `styles.css` — standalone stylesheet retained for future modular development.
+- `app.js` — standalone interaction script retained for future modular development.
 
 ## Publish on GitHub Pages
 1. Open Settings → Pages.
 2. Under Build and deployment, choose Deploy from a branch.
-3. Choose branch main and folder /(root), then save.
-4. Wait for the Pages deployment to finish.
+3. Select `main` and `/(root)`, then save.
+4. Wait for the Pages deployment to complete.
 
-## Before a public launch
-This is still a frontend preview. Product names, photos, prices, stock, and product descriptions are placeholders and must be replaced with approved AQUEENAH EXCLUSIVE content. The shopping bag is local to the page; checkout, payment, inventory, accounts, and admin are not connected. Newsletter signup currently displays preview feedback only.
+## Important before production
+This is a frontend prototype, not a live transactional shop. Product names, imagery, descriptions, prices, and stock are illustrative placeholders. Replace them with approved AQUEENAH EXCLUSIVE product data and licensed brand photography.
 
-The design uses Google Fonts and Unsplash-hosted editorial placeholder images. Replace these with licensed brand assets before launch. The page respects reduced-motion preferences and includes keyboard-operable controls, semantic landmarks, and responsive layouts.
+Checkout, payment gateway, inventory, customer accounts, order tracking, and admin dashboard are not connected. The newsletter form only displays frontend feedback. Do not accept real orders or payments through this prototype.
+
+Google Fonts and Unsplash images are external dependencies. For production, use approved brand assets, optimize images to WebP/AVIF, and consider self-hosting fonts and images.
