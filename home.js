@@ -61,7 +61,7 @@ shelfSets.forEach(set=>{
  root.addEventListener("scroll",sync,{passive:true});window.addEventListener("resize",sync);sync();
 });
 
-const fill=$("#scroll-progress-fill");window.addEventListener("scroll",()=>{const max=document.documentElement.scrollHeight-innerHeight;if(fill)fill.style.width=(max?scrollY/max*100:0)+"%"},{passive:true});
+const fill=$("#scroll-progress-fill"),siteHeader=$(".site-header");const syncHeader=()=>{const max=document.documentElement.scrollHeight-innerHeight;if(fill)fill.style.width=(max?scrollY/max*100:0)+"%";siteHeader?.classList.toggle("scrolled",scrollY>48)};window.addEventListener("scroll",syncHeader,{passive:true});syncHeader();
 if("IntersectionObserver"in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll(".reveal").forEach(el=>observer.observe(el))}
 $("#newsletter-form")?.addEventListener("submit",e=>{e.preventDefault();const button=e.currentTarget.querySelector("button");if(button){button.textContent="Terima kasih";button.disabled=true}e.currentTarget.reset()});
 })();
