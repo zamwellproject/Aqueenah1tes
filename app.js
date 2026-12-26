@@ -84,11 +84,24 @@ function updateCompareBar(){
  let bar=$("#compare-bar");if(!bar){bar=document.createElement("div");bar.id="compare-bar";bar.className="compare-bar";document.body.append(bar)}
  bar.innerHTML=state.compare.size?'<span>'+state.compare.size+' produk dipilih untuk perbandingan</span><button type="button" id="compare-open">Bandingkan produk</button><button type="button" id="compare-clear" aria-label="Kosongkan perbandingan">Kosongkan</button>':"";
 }
+function closeCompare(){
+ const panel=$("#compare-panel");if(!panel?.classList.contains("is-open"))return;
+ panel.classList.remove("is-open");document.body.classList.remove("locked");
+ $("#compare-open")?.focus({preventScroll:true});
+}
 function showCompare(){
  const chosen=products.filter(p=>state.compare.has(p.id));if(!chosen.length)return;
- let panel=$("#compare-panel");if(!panel){panel=document.createElement("section");panel.id="compare-panel";panel.className="compare-panel";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.innerHTML='<div class="compare-panel-head"><h2>Perbandingan koleksi</h2><button type="button" id="compare-close" aria-label="Tutup"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div id="compare-content"></div>';document.body.append(panel)}
- $("#compare-content").innerHTML='<div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>Detail</th>'+chosen.map(p=>'<th>'+safe(p.name)+'</th>').join("")+'</tr></thead><tbody>'+[["Kategori",p=>categories[p.category]||p.category],["Harga",p=>p.price?money(p.price):"Belum dikonfirmasi"],["Material",p=>p.material||"Belum tersedia"],["Konstruksi",p=>(p.construction||[]).join(", ")||"Belum tersedia"],["Varian",p=>(p.variants||[]).map(v=>typeof v==="string"?v:(v.label||v.name||"")).join(", ")||"Belum tersedia"]].map(([label,fn])=>'<tr><th>'+label+'</th>'+chosen.map(p=>'<td>'+safe(fn(p))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
- panel.classList.add("is-open");document.body.classList.add("locked");
+ let panel=$("#compare-panel");
+ if(!panel){
+  panel=document.createElement("section");panel.id="compare-panel";panel.className="compare-panel";
+  panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","compare-title");
+  panel.innerHTML='<div class="compare-panel-head"><div><span class="compare-kicker">AQ / SIDE BY SIDE</span><h2 id="compare-title">Perbandingan koleksi</h2></div><button type="button" id="compare-close" aria-label="Tutup perbandingan"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div id="compare-content"></div>';
+  document.body.append(panel);
+ }
+ const rows=[["Kategori",p=>categories[p.category]||p.category],["Harga",p=>p.price?money(p.price):"Belum dikonfirmasi"],["Material",p=>p.material||"Belum tersedia"],["Konstruksi",p=>(p.construction||[]).join(", ")||"Belum tersedia"],["Varian",p=>(p.variants||[]).map(v=>typeof v==="string"?v:(v.label||v.name||"")).join(", ")||"Belum tersedia"]];
+ $("#compare-content").innerHTML='<div class="compare-products">'+chosen.map((p,i)=>'<article class="compare-product"><div class="compare-product-image"><img src="'+safe(p.image)+'" alt="'+safe(p.name)+'" loading="lazy"><span>AQ / '+String(i+1).padStart(2,"0")+'</span></div><h3>'+safe(p.name)+'</h3><p>'+safe(categories[p.category]||p.category)+'</p><a href="product.html?id='+encodeURIComponent(p.id)+'">Lihat detail <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a></article>').join("")+'</div><div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>Detail</th>'+chosen.map(p=>'<th>'+safe(p.name)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(([label,fn])=>'<tr><th>'+label+'</th>'+chosen.map(p=>'<td>'+safe(fn(p))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+ panel.querySelectorAll(".compare-product-image img").forEach(img=>img.addEventListener("error",()=>{img.hidden=true;img.parentElement.classList.add("image-unavailable")},{once:true}));
+ panel.classList.add("is-open");document.body.classList.add("locked");$("#compare-close").focus();
 }
 $("#product-grid").addEventListener("error",e=>{const image=e.target;if(image instanceof HTMLImageElement){image.closest(".product-image")?.classList.add("is-unavailable");image.hidden=true}},true);
 $("#product-grid").addEventListener("click",e=>{
@@ -103,13 +116,13 @@ document.addEventListener("click",e=>{
  const pageButton=e.target.closest("[data-page]");if(pageButton&&!pageButton.disabled){state.page=Number(pageButton.dataset.page);renderProducts();$("#collection").scrollIntoView({behavior:"smooth",block:"start"})}
  if(e.target.closest("#compare-open"))showCompare();
  if(e.target.closest("#compare-clear")){state.compare.clear();persist("aqueenah-compare",[]);updateCompareBar();renderProducts()}
- if(e.target.closest("#compare-close")){$("#compare-panel").classList.remove("is-open");document.body.classList.remove("locked")}
+ if(e.target.closest("#compare-close"))closeCompare()
  if(e.target.closest("#detail-minus")){state.quantity=Math.max(1,state.quantity-1);$("#detail-quantity").textContent=state.quantity}
  if(e.target.closest("#detail-plus")){state.quantity=Math.min(20,state.quantity+1);$("#detail-quantity").textContent=state.quantity}
 });
 $("#quick-view-add").innerHTML='Tambahkan ke tas <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>';$("#quick-view-add").addEventListener("click",()=>{if(state.activeProduct){const variant=$("#detail-variant")?.value||"";if($("#detail-variant")&&!variant){toast("Silakan pilih varian terlebih dahulu.");return}addToBag(state.activeProduct,variant,state.quantity)}closePanels()});
 $("#quick-view-close").addEventListener("click",closePanels);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("locked")){closePanels();return}if(e.key==="Tab"&&document.body.classList.contains("locked")){const panel=$(".drawer.is-open,.search-panel.is-open,.quick-view.is-open").at(-1);if(!panel)return;const focusable=$('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',panel).filter(el=>el.getClientRects().length);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#compare-panel.is-open")){closeCompare();return}if(e.key==="Escape"&&document.body.classList.contains("locked")){closePanels();return}if(e.key==="Tab"&&document.body.classList.contains("locked")){const panel=$(".drawer.is-open,.search-panel.is-open,.quick-view.is-open,#compare-panel.is-open").at(-1);if(!panel)return;const focusable=$('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',panel).filter(el=>el.getClientRects().length);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 $("#drawer-items").addEventListener("click",e=>{
  const remove=e.target.closest("[data-remove]");if(remove){state.bag.splice(Number(remove.dataset.remove),1);persist("aqueenah-bag",state.bag);renderBag();return}
  const qty=e.target.closest("[data-qty]");if(qty){const item=state.bag[Number(qty.dataset.index)];item.quantity=Math.max(1,Math.min(20,item.quantity+Number(qty.dataset.qty)));persist("aqueenah-bag",state.bag);renderBag()}
