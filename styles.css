@@ -726,3 +726,24 @@ html.motion-ready{scrollbar-gutter:stable}
 }
 @media(max-width:390px){.catalog-page .product-compare{display:none}.catalog-page .product-preview{letter-spacing:.08em}}
 @media(prefers-reduced-motion:reduce){.catalog-page .filter-button,.catalog-page .product-image img,.catalog-page .product-preview,.catalog-page .search-result{transition:none!important}.catalog-page .product-card:hover .product-image img{transform:none}}
+
+/* Final interaction polish: image resilience, page transitions and accessible controls */
+.catalog-page .product-card{animation:catalog-card-in .48s cubic-bezier(.2,.7,.2,1) both}
+.catalog-page .product-card:nth-child(2){animation-delay:35ms}.catalog-page .product-card:nth-child(3){animation-delay:70ms}.catalog-page .product-card:nth-child(4){animation-delay:105ms}
+.catalog-page .product-card:nth-child(5){animation-delay:140ms}.catalog-page .product-card:nth-child(6){animation-delay:175ms}.catalog-page .product-card:nth-child(7){animation-delay:210ms}.catalog-page .product-card:nth-child(8){animation-delay:245ms}
+@keyframes catalog-card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.catalog-page .product-image.is-unavailable{display:grid;place-items:center;background:linear-gradient(145deg,#ece8e0,#dfd9ce)}
+.catalog-page .product-image.is-unavailable:before{content:"AQUEENAH EXCLUSIVE";position:absolute;z-index:2;color:#8a806f;font:600 8px Manrope,sans-serif;letter-spacing:.2em}
+.catalog-page .product-image img[hidden]{display:none}
+.catalog-page .search-result.image-unavailable{grid-template-columns:54px 1fr 22px}
+.catalog-page .search-result.image-unavailable:before{content:"AQ";display:grid;place-items:center;width:54px;height:66px;background:#e9e5dd;color:#8a806f;font:600 10px Manrope,sans-serif;letter-spacing:.12em}
+.catalog-page .catalog-pagination{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:22px 0 4px}
+.catalog-page .catalog-pagination button{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 8px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;transition:background .2s,color .2s,border-color .2s}
+.catalog-page .catalog-pagination button:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.catalog-page .catalog-pagination button:disabled{opacity:.35;cursor:not-allowed}
+.catalog-page .catalog-pagination button .material-symbols-outlined{font-size:17px}
+.catalog-page .catalog-pagination>span{font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums}
+.catalog-page .quick-view[aria-hidden=true],.catalog-page .search-panel[aria-hidden=true]{visibility:hidden}
+.catalog-page .search-panel[aria-hidden=false],.catalog-page .quick-view[aria-hidden=false]{visibility:visible}
+.catalog-page .search-result img[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.catalog-page .product-card{animation:none!important}}
