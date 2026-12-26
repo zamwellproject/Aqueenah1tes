@@ -20,15 +20,41 @@ const specs=[
 const related=products.filter(item=>item.id!==product.id&&item.category===product.category).slice(0,3);
 const fallback=products.filter(item=>item.id!==product.id).slice(0,3-related.length);
 const recommendations=[...related,...fallback].slice(0,3);
+const savedItems=(()=>{try{return JSON.parse(localStorage.getItem("aqueenah-wishlist")||"[]")}catch{return[]}})();
+const isSaved=savedItems.includes(product.id);
 root.innerHTML='<nav class="product-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#collection">Collection</a><span>/</span><span>'+safe(categories[product.category]||product.category)+'</span></nav>'+
-'<div class="product-detail-layout"><div class="product-gallery-main"><img src="'+safe(product.image)+'" alt="'+safe(product.name)+'" fetchpriority="high"><span class="product-gallery-caption">Aqueenah Exclusive · Editorial preview</span></div>'+
-'<section class="product-detail-info"><div class="product-detail-kicker">The considered collection</div><h1>'+safe(product.name)+'</h1><div class="product-detail-category">'+safe(categories[product.category]||product.category)+'</div><div class="product-detail-price">'+(product.price?money(product.price):"Harga belum dikonfirmasi")+'</div><p class="product-detail-description">'+safe(product.description||"Informasi produk akan diperbarui setelah data resmi tersedia.")+'</p>'+
-'<form class="product-detail-form" id="product-detail-form">'+variantField+'<div class="product-detail-quantity"><span>Jumlah</span><div class="product-detail-quantity-controls"><button type="button" id="quantity-minus" aria-label="Kurangi jumlah">−</button><output id="quantity-value">1</output><button type="button" id="quantity-plus" aria-label="Tambah jumlah">+</button></div></div><button class="product-detail-add" type="submit">Tambahkan ke tas</button><p class="product-detail-disclaimer">Katalog ini masih dalam tahap pratinjau. Harga, stok, varian, dan spesifikasi belum menjadi konfirmasi pemesanan. Website belum memproses pembayaran.</p></form>'+
+'<div class="product-detail-layout"><div class="product-gallery-main" data-reveal><img id="product-main-image" src="'+safe(product.image)+'" alt="'+safe(product.name)+'" fetchpriority="high"><button class="gallery-zoom" id="gallery-zoom" type="button" aria-label="Perbesar foto produk">Perbesar foto <span aria-hidden="true">↗</span></button><span class="product-gallery-caption">Aqueenah Exclusive · Editorial preview</span></div>'+
+'<section class="product-detail-info" data-reveal><div class="product-detail-kicker">The considered collection</div><h1>'+safe(product.name)+'</h1><div class="product-detail-category">'+safe(categories[product.category]||product.category)+'</div><div class="product-detail-price">'+(product.price?money(product.price):"Harga belum dikonfirmasi")+'</div><p class="product-detail-description">'+safe(product.description||"Informasi produk akan diperbarui setelah data resmi tersedia.")+'</p>'+
+'<div class="product-detail-trust"><span><i aria-hidden="true">01</i> Detail produk terverifikasi menyusul</span><span><i aria-hidden="true">02</i> Konfirmasi melalui Customer Care</span></div>'+
+'<form class="product-detail-form" id="product-detail-form">'+variantField+'<div class="product-detail-quantity"><span>Jumlah</span><div class="product-detail-quantity-controls"><button type="button" id="quantity-minus" aria-label="Kurangi jumlah">−</button><output id="quantity-value" aria-live="polite">1</output><button type="button" id="quantity-plus" aria-label="Tambah jumlah">+</button></div></div><div class="product-detail-actions"><button class="product-detail-add" type="submit">Tambahkan ke tas <span aria-hidden="true">↗</span></button><button class="product-save-detail" id="product-save-detail" type="button" aria-pressed="'+isSaved+'">'+(isSaved?"Tersimpan":"Simpan")+'</button></div><p class="product-detail-disclaimer">Katalog ini masih dalam tahap pratinjau. Harga, stok, varian, dan spesifikasi belum menjadi konfirmasi pemesanan. Website belum memproses pembayaran.</p></form>'+
 '<div class="product-detail-accordions"><details open><summary>Product information</summary><ul>'+specs.map(([label,value])=>'<li><strong>'+safe(label)+':</strong> '+safe(value)+'</li>').join("")+'</ul></details><details><summary>Size & fit</summary><p>Panduan ukuran dan toleransi akan ditampilkan setelah data ukuran resmi disediakan oleh Aqueenah Exclusive.</p></details><details><summary>Shipping & assistance</summary><p>Untuk konfirmasi ketersediaan, pengiriman, dan informasi pemesanan, silakan hubungi Customer Care melalui kanal resmi Aqueenah.</p></details></div></section></div>'+
-'<section class="product-related"><h2>Continue <em>exploring.</em></h2><div class="product-related-grid">'+recommendations.map(item=>'<a class="product-related-card" href="product.html?id='+encodeURIComponent(item.id)+'"><img src="'+safe(item.image)+'" alt="'+safe(item.name)+'" loading="lazy"><strong>'+safe(item.name)+'</strong><span>'+safe(categories[item.category]||item.category)+'</span></a>').join("")+'</div></section>';
+'<section class="product-related" data-reveal><div class="product-related-heading"><div class="product-detail-kicker">The Aqueenah edit</div><h2>Continue <em>exploring.</em></h2></div><div class="product-related-grid">'+recommendations.map(item=>'<a class="product-related-card" href="product.html?id='+encodeURIComponent(item.id)+'"><div class="related-image-wrap"><img src="'+safe(item.image)+'" alt="'+safe(item.name)+'" loading="lazy"><span aria-hidden="true">↗</span></div><strong>'+safe(item.name)+'</strong><span>'+safe(categories[item.category]||item.category)+'</span></a>').join("")+'</div></section>'+
+'<div class="image-lightbox" id="image-lightbox" role="dialog" aria-modal="true" aria-label="Foto produk diperbesar" aria-hidden="true"><button type="button" id="image-lightbox-close" aria-label="Tutup foto">×</button><img src="'+safe(product.image)+'" alt="'+safe(product.name)+'"></div>';
 let quantity=1;
-document.getElementById("quantity-minus").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);document.getElementById("quantity-value").textContent=quantity});
-document.getElementById("quantity-plus").addEventListener("click",()=>{quantity=Math.min(20,quantity+1);document.getElementById("quantity-value").textContent=quantity});
+const quantityOutput=document.getElementById("quantity-value");
+document.getElementById("quantity-minus").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);quantityOutput.textContent=quantity});
+document.getElementById("quantity-plus").addEventListener("click",()=>{quantity=Math.min(20,quantity+1);quantityOutput.textContent=quantity});
+const saveButton=document.getElementById("product-save-detail");
+saveButton.addEventListener("click",()=>{
+ let saved=[];try{saved=JSON.parse(localStorage.getItem("aqueenah-wishlist")||"[]")}catch{}
+ const active=saved.includes(product.id);
+ saved=active?saved.filter(item=>item!==product.id):[...saved,product.id];
+ try{localStorage.setItem("aqueenah-wishlist",JSON.stringify(saved));saveButton.setAttribute("aria-pressed",String(!active));saveButton.textContent=active?"Simpan":"Tersimpan"}catch{}
+});
+const lightbox=document.getElementById("image-lightbox");
+const openLightbox=()=>{lightbox.classList.add("is-open");lightbox.setAttribute("aria-hidden","false");document.body.classList.add("locked");document.getElementById("image-lightbox-close").focus()};
+const closeLightbox=()=>{lightbox.classList.remove("is-open");lightbox.setAttribute("aria-hidden","true");document.body.classList.remove("locked");document.getElementById("gallery-zoom").focus()};
+document.getElementById("gallery-zoom").addEventListener("click",openLightbox);
+document.getElementById("image-lightbox-close").addEventListener("click",closeLightbox);
+lightbox.addEventListener("click",event=>{if(event.target===lightbox)closeLightbox()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&lightbox.classList.contains("is-open"))closeLightbox()});
+if("IntersectionObserver"in window){
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target)}}),{threshold:.12});
+ root.querySelectorAll("[data-reveal]").forEach(element=>observer.observe(element));
+}else{root.querySelectorAll("[data-reveal]").forEach(element=>element.classList.add("is-visible"))}
+const mainImage=document.getElementById("product-main-image");
+mainImage.addEventListener("load",()=>mainImage.classList.add("is-loaded"),{once:true});
+if(mainImage.complete)mainImage.classList.add("is-loaded");
 document.getElementById("product-detail-form").addEventListener("submit",event=>{
  event.preventDefault();
  const variant=document.getElementById("product-variant")?.value||"";
