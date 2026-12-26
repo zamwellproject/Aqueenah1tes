@@ -42,12 +42,22 @@ saveButton.addEventListener("click",()=>{
  try{localStorage.setItem("aqueenah-wishlist",JSON.stringify(saved));saveButton.setAttribute("aria-pressed",String(!active));saveButton.textContent=active?"Simpan":"Tersimpan"}catch{}
 });
 const lightbox=document.getElementById("image-lightbox");
-const openLightbox=()=>{lightbox.classList.add("is-open");lightbox.setAttribute("aria-hidden","false");document.body.classList.add("locked");document.getElementById("image-lightbox-close").focus()};
-const closeLightbox=()=>{lightbox.classList.remove("is-open");lightbox.setAttribute("aria-hidden","true");document.body.classList.remove("locked");document.getElementById("gallery-zoom").focus()};
-document.getElementById("gallery-zoom").addEventListener("click",openLightbox);
-document.getElementById("image-lightbox-close").addEventListener("click",closeLightbox);
+const lightboxClose=document.getElementById("image-lightbox-close");
+const galleryZoom=document.getElementById("gallery-zoom");
+const openLightbox=()=>{lightbox.classList.add("is-open");lightbox.setAttribute("aria-hidden","false");document.body.classList.add("locked");lightboxClose.focus()};
+const closeLightbox=()=>{if(!lightbox.classList.contains("is-open"))return;lightbox.classList.remove("is-open");lightbox.setAttribute("aria-hidden","true");document.body.classList.remove("locked");galleryZoom.focus({preventScroll:true})};
+galleryZoom.addEventListener("click",openLightbox);
+lightboxClose.addEventListener("click",closeLightbox);
 lightbox.addEventListener("click",event=>{if(event.target===lightbox)closeLightbox()});
-document.addEventListener("keydown",event=>{if(event.key==="Escape"&&lightbox.classList.contains("is-open"))closeLightbox()});
+document.addEventListener("keydown",event=>{
+ if(!lightbox.classList.contains("is-open"))return;
+ if(event.key==="Escape"){event.preventDefault();closeLightbox();return}
+ if(event.key==="Tab"){event.preventDefault();lightboxClose.focus()}
+});
+const productHeader=document.querySelector(".product-page-header");
+const syncProductHeader=()=>productHeader?.classList.toggle("is-floating",window.scrollY>48);
+window.addEventListener("scroll",syncProductHeader,{passive:true});
+syncProductHeader();
 if("IntersectionObserver"in window){
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target)}}),{threshold:.12});
  root.querySelectorAll("[data-reveal]").forEach(element=>observer.observe(element));
