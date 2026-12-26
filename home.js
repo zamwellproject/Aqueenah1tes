@@ -53,8 +53,9 @@ shelfSets.forEach(set=>{
  const items=set.ids.map(id=>homeProducts.find(p=>p.id===id)).filter(Boolean);
  root.innerHTML=items.map((p,index)=>'<article class="shelf-card"><a class="shelf-card-image" href="product.html?id='+encodeURIComponent(p.id)+'"><img src="'+shelfSafe(p.image)+'" alt="'+shelfSafe(p.name)+'" loading="lazy" decoding="async"><span class="shelf-card-number">AQ / '+String(index+1).padStart(2,"0")+'</span><span class="shelf-card-open" aria-hidden="true"><i class="shelf-arrow shelf-arrow-up"></i></span></a><div class="shelf-card-meta"><div><span>'+shelfSafe(homeCategory[p.category]||p.category)+'</span><h3><a href="product.html?id='+encodeURIComponent(p.id)+'">'+shelfSafe(p.name)+'</a></h3></div><span class="shelf-card-price">Preview</span></div></article>').join("");
  const section=root.closest(".home-shelf"),prev=section.querySelector("[data-shelf-prev]"),next=section.querySelector("[data-shelf-next]");
+ const progress=section.querySelector(".shelf-progress span");
  const step=()=>Math.max(250,root.clientWidth*.72);
- const sync=()=>{prev.disabled=root.scrollLeft<=4;next.disabled=root.scrollLeft+root.clientWidth>=root.scrollWidth-4};
+ const sync=()=>{prev.disabled=root.scrollLeft<=4;next.disabled=root.scrollLeft+root.clientWidth>=root.scrollWidth-4;const max=root.scrollWidth-root.clientWidth;if(progress)progress.style.transform="scaleX("+(max>0?Math.max(.08,root.scrollLeft/max):1)+")"};
  prev.addEventListener("click",()=>root.scrollBy({left:-step(),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
  next.addEventListener("click",()=>root.scrollBy({left:step(),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
  root.addEventListener("scroll",sync,{passive:true});window.addEventListener("resize",sync);sync();
