@@ -227,3 +227,17 @@ a.search-result:hover{color:#8c7041}
  .product-gallery-main img,.gallery-zoom,.product-detail-add span,.product-save-detail,.related-image-wrap img,.related-image-wrap>span,.image-lightbox,[data-reveal]{transition:none;animation:none}
  [data-reveal]{opacity:1;transform:none}
 }
+
+
+/* Motion system: Lenis smooth scroll, GSAP scene choreography, Motion micro-interactions */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+html.motion-ready{scrollbar-gutter:stable}
+.motion-reveal{will-change:transform,opacity}
+.hero-media{will-change:transform}
+.category-tile img,.product-image img,.related-image-wrap img{will-change:transform}
+@media(prefers-reduced-motion:reduce){
+ html.lenis,html.lenis body{scroll-behavior:auto!important}
+ .motion-reveal,.hero-media,.category-tile img,.product-image img,.related-image-wrap img{will-change:auto}
+}
