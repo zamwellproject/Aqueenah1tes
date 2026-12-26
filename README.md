@@ -1,29 +1,19 @@
 # AQUEENAH EXCLUSIVE — Frontend
 
-Luxury editorial storefront prototype for GitHub Pages.
+Luxury editorial storefront frontend for GitHub Pages, built with semantic HTML, modular CSS and vanilla JavaScript.
 
-## Current implementation
-- Responsive editorial homepage with a black, warm-white, and champagne-gold visual system.
-- Refined serif/sans-serif typography, cinematic hero, editorial campaign section, and restrained motion.
-- Product collection with category filters and responsive product cards.
-- Shopping-bag drawer, add/remove interactions, live item count, and search panel.
-- Mobile navigation, newsletter preview feedback, scroll reveals, keyboard dismissal, and reduced-motion support.
-- Inline CSS and JavaScript in `index.html` are the live GitHub Pages implementation. This keeps the published page from breaking when a separate asset path is misconfigured.
+## Architecture
+- `index.html` — semantic storefront layout, navigation, campaign, catalog, payment information, newsletter, cart, search and Quick View shells.
+- `styles.css` — responsive editorial design system, accessibility states, motion and reduced-motion rules.
+- `products.js` — catalog data model, separated from UI logic.
+- `app.js` — filtering, sorting, search, wishlist, Quick View, local cart persistence, subtotal calculation, hero controls and newsletter feedback.
 
-## Files
-- `index.html` — current self-contained published storefront.
-- `styles.css` — standalone stylesheet retained for future modular development.
-- `app.js` — standalone interaction script retained for future modular development.
+## Run locally
+Open `index.html` in a browser, or serve the repository root with a static server. GitHub Pages can publish directly from `main / (root)`.
 
-## Publish on GitHub Pages
-1. Open Settings → Pages.
-2. Under Build and deployment, choose Deploy from a branch.
-3. Select `main` and `/(root)`, then save.
-4. Wait for the Pages deployment to complete.
+## Important production checklist
+The eight product records retained from the prototype are **illustrative placeholders**, not verified Aqueenah SKUs. Their price, discount, rating, stock, variants, materials, construction details, size charts and tolerance notes are intentionally unset. Replace these with approved catalog records and licensed product photographs before accepting orders.
 
-## Important before production
-This is a frontend prototype, not a live transactional shop. Product names, imagery, descriptions, prices, and stock are illustrative placeholders. Replace them with approved AQUEENAH EXCLUSIVE product data and licensed brand photography.
+The cart and subtotal are frontend demonstrations; no inventory reservation, order creation, payment processing or customer data service is connected. Newsletter submission currently provides local UI feedback only. Connect a trusted backend/provider before production.
 
-Checkout, payment gateway, inventory, customer accounts, order tracking, and admin dashboard are not connected. The newsletter form only displays frontend feedback. Do not accept real orders or payments through this prototype.
-
-Google Fonts and Unsplash images are external dependencies. For production, use approved brand assets, optimize images to WebP/AVIF, and consider self-hosting fonts and images.
+Payment information describes supported methods and the stated H+2 dispatch target, but actual account details, payment links, international shipping availability, terms, returns, CS phone/WhatsApp and policy URLs must be confirmed by the store owner. Never publish unverified bank details.
