@@ -168,7 +168,8 @@ document.addEventListener("click",event=>{
  if(menuButton.getAttribute("aria-expanded")!=="true")return;
  if(!primaryNav.contains(event.target)&&!menuButton.contains(event.target))setMobileMenu(false);
 });
-window.matchMedia("(min-width: 701px)").addEventListener("change",event=>{if(event.matches)setMobileMenu(false)});
+window.matchMedia("(min-width: 761px)").addEventListener("change",event=>{if(event.matches)setMobileMenu(false)});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&menuButton.getAttribute("aria-expanded")==="true"){setMobileMenu(false,true)}});
 
 $("#newsletter-form")?.addEventListener("submit",e=>{e.preventDefault();toast("Formulir siap. Integrasi layanan email belum diaktifkan.");e.target.reset()});
 const slides=[
