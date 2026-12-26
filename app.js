@@ -14,12 +14,19 @@ function closePanels(){$$(".drawer,.overlay,.search-panel,.quick-view").forEach(
 function openPanel(panel,overlay){panel.classList.add("is-open");panel.setAttribute("aria-hidden","false");if(overlay)overlay.classList.add("is-open");document.body.classList.add("locked")}
 function itemProduct(item){return products.find(p=>p.id===item.id)}
 function renderBag(){
- $("#bag-count").textContent=state.bag.reduce((n,x)=>n+x.quantity,0);$("#drawer-count").textContent=state.bag.reduce((n,x)=>n+x.quantity,0);
- const root=$("#drawer-items"),priced=state.bag.every(x=>Number.isFinite(itemProduct(x)?.price));
+ const count=state.bag.reduce((n,x)=>n+x.quantity,0);
+ $("#bag-count").textContent=count;$("#drawer-count").textContent=count;
+ const root=$("#drawer-items"),priced=state.bag.length>0&&state.bag.every(x=>Number.isFinite(itemProduct(x)?.price)&&itemProduct(x).price>0);
  const total=state.bag.reduce((n,x)=>n+(itemProduct(x)?.price||0)*x.quantity,0);
- $("#cart-subtotal").textContent=!state.bag.length?money(0):priced?money(total):"Menunggu harga resmi";
- if(!state.bag.length){root.innerHTML='<div class="empty-state">Tas belanja Anda masih kosong.</div>';return}
- root.innerHTML=state.bag.map((x,i)=>{const p=itemProduct(x);return '<article class="bag-item"><img src="'+safe(p.image)+'" alt=""><div><h3>'+safe(p.name)+'</h3><p>'+(x.variant?safe(x.variant)+" · ":"")+(p.price?money(p.price):"Harga belum dikonfirmasi")+'</p><div class="bag-quantity"><button type="button" data-qty="-1" data-index="'+i+'" aria-label="Kurangi jumlah">−</button><span>'+x.quantity+'</span><button type="button" data-qty="1" data-index="'+i+'" aria-label="Tambah jumlah">+</button></div></div><button class="remove-item" type="button" data-remove="'+i+'">Hapus</button></article>'}).join("");
+ $("#cart-subtotal").textContent=!state.bag.length?"—":priced?money(total):"Menunggu harga resmi";
+ $("#checkout").textContent=state.bag.length?"Salin ringkasan pesanan":"Jelajahi koleksi";
+ $("#checkout").disabled=!state.bag.length;
+ $("#checkout").setAttribute("aria-label",state.bag.length?"Salin ringkasan pesanan untuk dikirim ke Customer Care":"Jelajahi koleksi produk");
+ if(!state.bag.length){
+  root.innerHTML='<div class="bag-empty"><span class="bag-empty-index">AQ / YOUR SELECTION</span><h3>Ruang untuk<br><em>pilihan berikutnya.</em></h3><p>Produk yang Anda simpan akan muncul di sini. Jelajahi koleksi untuk menemukan pilihan yang tepat.</p><button type="button" class="bag-empty-link" data-empty-bag>Jelajahi koleksi <span aria-hidden="true">↗</span></button></div>';
+  return;
+ }
+ root.innerHTML=state.bag.map((x,i)=>{const p=itemProduct(x);return '<article class="bag-item"><img src="'+safe(p.image)+'" alt="'+safe(p.name)+'"><div class="bag-item-copy"><h3>'+safe(p.name)+'</h3><p>'+(x.variant?safe(x.variant)+" · ":"")+(Number.isFinite(p.price)&&p.price>0?money(p.price):"Harga belum dikonfirmasi")+'</p><div class="bag-quantity"><button type="button" data-qty="-1" data-index="'+i+'" aria-label="Kurangi jumlah '+safe(p.name)+'">−</button><span>'+x.quantity+'</span><button type="button" data-qty="1" data-index="'+i+'" aria-label="Tambah jumlah '+safe(p.name)+'">+</button></div></div><button class="remove-item" type="button" data-remove="'+i+'" aria-label="Hapus '+safe(p.name)+'">Hapus</button></article>'}).join("");
 }
 function addToBag(id,variant="",quantity=1){
  const p=products.find(x=>x.id===id);if(!p)return;
@@ -87,6 +94,7 @@ $("#product-grid").addEventListener("click",e=>{
  const add=e.target.closest("[data-add]");if(add)addToBag(add.dataset.add);
 });
 document.addEventListener("click",e=>{
+ if(e.target.closest("[data-empty-bag]")){closePanels();$("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});}
  if(e.target.closest("[data-reset-catalog]")){state.filter="all";state.showSaved=false;state.search="";state.page=1;$("#search-input").value="";$("#saved-filter")?.setAttribute("aria-pressed","false");$(".filter-button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter==="all")));renderProducts("");$("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});}
  const pageButton=e.target.closest("[data-page]");if(pageButton&&!pageButton.disabled){state.page=Number(pageButton.dataset.page);renderProducts();$("#collection").scrollIntoView({behavior:"smooth",block:"start"})}
  if(e.target.closest("#compare-open"))showCompare();
@@ -102,7 +110,15 @@ $("#drawer-items").addEventListener("click",e=>{
  const qty=e.target.closest("[data-qty]");if(qty){const item=state.bag[Number(qty.dataset.index)];item.quantity=Math.max(1,Math.min(20,item.quantity+Number(qty.dataset.qty)));persist("aqueenah-bag",state.bag);renderBag()}
 });
 $("#bag-open").addEventListener("click",()=>openPanel($("#bag-drawer"),$("#overlay")));$("#bag-close").addEventListener("click",closePanels);$("#overlay").addEventListener("click",closePanels);
-$("#checkout").addEventListener("click",()=>{closePanels();toast("Hubungi Customer Care untuk konfirmasi pesanan dan pembayaran resmi.")});
+$("#checkout").addEventListener("click",async()=>{
+ if(!state.bag.length){closePanels();$("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});return}
+ const lines=state.bag.map((item,index)=>{const product=itemProduct(item);return (index+1)+". "+product.name+(item.variant?" — "+item.variant:"")+" × "+item.quantity+" — "+(Number.isFinite(product.price)&&product.price>0?money(product.price*item.quantity):"harga menunggu konfirmasi")});
+ const priced=state.bag.every(item=>Number.isFinite(itemProduct(item)?.price)&&itemProduct(item).price>0);
+ const total=state.bag.reduce((sum,item)=>sum+(itemProduct(item)?.price||0)*item.quantity,0);
+ const summary=["AQUEENAH EXCLUSIVE — RINGKASAN PESANAN","",...lines,"", "Subtotal: "+(priced?money(total):"Menunggu konfirmasi harga"),"Catatan: Mohon konfirmasi harga, stok, varian, dan ongkir melalui Customer Care resmi. Website ini belum memproses pembayaran."].join("\n");
+ try{await navigator.clipboard.writeText(summary);closePanels();toast("Ringkasan disalin. Kirim melalui kanal resmi Customer Care.");}
+ catch{toast("Clipboard tidak tersedia di browser ini. Coba buka website melalui browser yang mendukung salin teks.");}
+});
 $("#search-open").addEventListener("click",()=>openPanel($("#search-panel")));$("#search-close").addEventListener("click",closePanels);
 $("#search-input").addEventListener("input",e=>{const q=e.target.value.trim();const matches=products.filter(p=>(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q.toLowerCase()));$("#search-results").innerHTML=q?(matches.length?matches.map(p=>'<a class="search-result" href="product.html?id='+encodeURIComponent(p.id)+'">'+safe(p.name)+'<span>Lihat detail</span></a>').join(""):"Produk tidak ditemukan."):"Ketik untuk mencari koleksi."});
 $("#search-results").addEventListener("click",e=>{if(e.target.closest("a.search-result"))closePanels()});
