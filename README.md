@@ -3,8 +3,10 @@
 Luxury editorial storefront frontend for GitHub Pages, built with semantic HTML, modular CSS and vanilla JavaScript.
 
 ## Architecture
-- `index.html` — campaign-led storefront, catalog, payment information, newsletter UI, cart drawer and search.
-- `product.html` — dedicated product detail page, opened with `product.html?id=<product-id>`.
+- `index.html` — editorial brand homepage: campaign hero, category discovery, brand story, values, payment information and contact. The product grid is intentionally not embedded here.
+- `katalog.html` — standalone product catalog with category filters, search, sorting, saved items, comparison, cart drawer and quick view. Supports category deep links such as `katalog.html?category=abaya`.
+- `product.html` — dedicated product detail page, opened with `product.html?id=<product-id>` and linked back to the catalog.
+- `home.js` — homepage-only hero carousel, mobile navigation and editorial scroll interactions.
 - `product-page.js` — renders product information, variant selector (when available), quantity control, accordions, related products and adds items to the shared browser cart.
 - `styles.css` — responsive editorial design system, accessibility states, motion and reduced-motion rules.
 - `products.js` — catalog data model, separated from UI logic.
