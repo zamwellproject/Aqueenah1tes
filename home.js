@@ -40,6 +40,26 @@ if(hero){
  resetProgress();start();
 }
 document.addEventListener("keydown",e=>{if(!hero||document.body.classList.contains("nav-open"))return;if(e.key==="ArrowRight")show(current+1);if(e.key==="ArrowLeft")show(current-1)});
+
+const homeProducts=window.AQUEENAH_PRODUCTS||[];
+const homeCategory={abaya:"Abaya",khimar:"Khimar",niqab:"Cadar & Niqab",purdah:"Purdah",tunik:"Tunik",overhead:"Overhead",sportswear:"Sportswear",mukena:"Mukena"};
+const shelfSets=[
+ {id:"new-arrivals",ids:["piece-05","piece-06","piece-07","piece-08"]},
+ {id:"best-sellers",ids:["piece-01","piece-02","piece-03","piece-04"]}
+];
+const shelfSafe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+shelfSets.forEach(set=>{
+ const root=document.querySelector("#"+set.id+"-track");if(!root)return;
+ const items=set.ids.map(id=>homeProducts.find(p=>p.id===id)).filter(Boolean);
+ root.innerHTML=items.map((p,index)=>'<article class="shelf-card"><a class="shelf-card-image" href="product.html?id='+encodeURIComponent(p.id)+'"><img src="'+shelfSafe(p.image)+'" alt="'+shelfSafe(p.name)+'" loading="lazy" decoding="async"><span class="shelf-card-number">AQ / '+String(index+1).padStart(2,"0")+'</span><span class="shelf-card-open" aria-hidden="true">↗</span></a><div class="shelf-card-meta"><div><span>'+shelfSafe(homeCategory[p.category]||p.category)+'</span><h3><a href="product.html?id='+encodeURIComponent(p.id)+'">'+shelfSafe(p.name)+'</a></h3></div><span class="shelf-card-price">Preview</span></div></article>').join("");
+ const section=root.closest(".home-shelf"),prev=section.querySelector("[data-shelf-prev]"),next=section.querySelector("[data-shelf-next]");
+ const step=()=>Math.max(250,root.clientWidth*.72);
+ const sync=()=>{prev.disabled=root.scrollLeft<=4;next.disabled=root.scrollLeft+root.clientWidth>=root.scrollWidth-4};
+ prev.addEventListener("click",()=>root.scrollBy({left:-step(),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+ next.addEventListener("click",()=>root.scrollBy({left:step(),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+ root.addEventListener("scroll",sync,{passive:true});window.addEventListener("resize",sync);sync();
+});
+
 const fill=$("#scroll-progress-fill");window.addEventListener("scroll",()=>{const max=document.documentElement.scrollHeight-innerHeight;if(fill)fill.style.width=(max?scrollY/max*100:0)+"%"},{passive:true});
 if("IntersectionObserver"in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll(".reveal").forEach(el=>observer.observe(el))}
 $("#newsletter-form")?.addEventListener("submit",e=>{e.preventDefault();const button=e.currentTarget.querySelector("button");if(button){button.textContent="Terima kasih";button.disabled=true}e.currentTarget.reset()});
