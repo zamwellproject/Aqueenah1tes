@@ -138,6 +138,8 @@ $(".category-tile").forEach(tile=>tile.addEventListener("click",()=>{
  renderProducts();if(window.aqueenahLenis)window.aqueenahLenis.scrollTo($("#collection"),{offset:-12,duration:1.05});else $("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});
 }));
 const menuButton=$("#menu-toggle"),primaryNav=$("#primary-nav"),menuIcon=menuButton.querySelector(".material-symbols-outlined");
+const catalogNavLink=primaryNav.querySelector('a[href="katalog.html"]');
+if(catalogNavLink)catalogNavLink.setAttribute("aria-current","page");
 function setMobileMenu(open,restoreFocus=false){
  menuButton.setAttribute("aria-expanded",String(open));
  menuButton.setAttribute("aria-label",open?"Tutup navigasi":"Buka navigasi");
