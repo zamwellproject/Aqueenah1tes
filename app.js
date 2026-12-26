@@ -176,7 +176,7 @@ function setHero(index){
  resetHeroProgress();
 }
 const startHero=()=>{
- if(!motionOK||heroTimer||document.hidden||hero.matches(":hover")||hero.contains(document.activeElement))return;
+ if(heroTimer||document.hidden||hero.matches(":hover")||hero.contains(document.activeElement))return;
  hero.classList.remove("is-paused");
  heroTimer=window.setInterval(()=>setHero(state.heroSlide+1),7200);
  if(heroProgress)heroProgress.style.animationPlayState="running";
