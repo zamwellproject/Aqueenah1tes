@@ -93,6 +93,11 @@ $(".collection-toolbar").insertAdjacentHTML("beforeend",'<button class="saved-fi
 $("#saved-filter").addEventListener("click",()=>{state.showSaved=!state.showSaved;state.page=1;$("#saved-filter").setAttribute("aria-pressed",String(state.showSaved));renderProducts()});
 $(".filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;state.filter=b.dataset.filter;state.page=1;$$(".filter-button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderProducts()});
 $("#product-sort").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;renderProducts()});
+$(".category-tile").forEach(tile=>tile.addEventListener("click",()=>{
+ const category=tile.dataset.categoryShort;state.filter=category;state.page=1;
+ $(".filter-button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter===category)));
+ renderProducts();$("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});
+}));
 $("#menu-toggle").addEventListener("click",()=>{const nav=$("#primary-nav"),expanded=$("#menu-toggle").getAttribute("aria-expanded")==="true";$("#menu-toggle").setAttribute("aria-expanded",String(!expanded));nav.classList.toggle("is-open",!expanded)});
 $$(".primary-nav a").forEach(a=>a.addEventListener("click",()=>{$("#primary-nav").classList.remove("is-open");$("#menu-toggle").setAttribute("aria-expanded","false")}));
 $("#newsletter-form").addEventListener("submit",e=>{e.preventDefault();toast("Formulir siap. Integrasi layanan email belum diaktifkan.");e.target.reset()});
