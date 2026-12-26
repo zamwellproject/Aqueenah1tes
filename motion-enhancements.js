@@ -1,30 +1,30 @@
-/* Aqueenah Exclusive — progressive motion enhancement
- * GSAP: editorial timelines + scroll choreography
- * Lenis: consistent smooth scrolling
- * Motion: small interaction feedback
- * All motion is optional and respects reduced-motion preferences.
+/* Aqueenah Exclusive — editorial motion system
+ * GSAP + ScrollTrigger choreograph the page; Lenis refines wheel scrolling;
+ * Motion adds restrained pointer feedback. Native behavior remains the fallback.
  */
 (() => {
   "use strict";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const gsap = window.gsap;
   const Lenis = window.Lenis;
-  let lenis = null;
+  const hasTrigger = !!(gsap && window.ScrollTrigger);
 
   if (!reduce && Lenis) {
     try {
-      lenis = new Lenis({
-        duration: 1.05,
-        easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      const lenis = new Lenis({
+        duration: 1.18,
+        easing: t => 1 - Math.pow(1 - t, 4),
         smoothWheel: true,
         syncTouch: false,
-        wheelMultiplier: 0.9,
+        wheelMultiplier: 0.88,
         touchMultiplier: 1,
         anchors: true
       });
+      window.aqueenahLenis = lenis;
       document.documentElement.classList.add("lenis", "lenis-smooth");
       if (gsap) {
-        if (window.ScrollTrigger) {
+        if (hasTrigger) {
           gsap.registerPlugin(window.ScrollTrigger);
           lenis.on("scroll", window.ScrollTrigger.update);
         }
@@ -34,7 +34,6 @@
         const raf = time => { lenis.raf(time); requestAnimationFrame(raf); };
         requestAnimationFrame(raf);
       }
-      window.aqueenahLenis = lenis;
     } catch (error) {
       console.warn("Lenis enhancement unavailable; native scrolling remains active.", error);
     }
@@ -42,103 +41,112 @@
 
   if (reduce || !gsap) return;
   try {
-    if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
-    const reveal = (selector, vars = {}) => {
-      document.querySelectorAll(selector).forEach((element, index) => {
-        if (element.dataset.motionReady === "true") return;
-        element.dataset.motionReady = "true";
-        element.classList.add("motion-reveal");
-        gsap.fromTo(element,
-          { autoAlpha: 0, y: vars.y ?? 28, scale: vars.scale ?? 1 },
-          {
-            autoAlpha: 1, y: 0, scale: 1, duration: vars.duration ?? 0.9,
-            delay: Math.min(index * (vars.stagger ?? 0.07), 0.28),
-            ease: "power3.out",
-            ...(window.ScrollTrigger ? { scrollTrigger: { trigger: element, start: "top 88%", once: true } } : {})
-          }
-        );
-      });
-    };
+    if (hasTrigger) gsap.registerPlugin(window.ScrollTrigger);
+
+    // A quiet page entrance: content arrives in a deliberate editorial rhythm.
+    const introTargets = document.querySelectorAll(".catalog-masthead-grid > *, .catalog-editorial-image, .catalog-editorial-copy > *, .catalog-note > *");
+    introTargets.forEach((element, index) => {
+      if (element.dataset.motionReady) return;
+      element.dataset.motionReady = "true";
+      gsap.fromTo(element,
+        { autoAlpha: 0, y: 22 },
+        { autoAlpha: 1, y: 0, duration: 0.95, delay: Math.min(index * 0.075, 0.3), ease: "power3.out",
+          ...(hasTrigger ? { scrollTrigger: { trigger: element, start: "top 91%", once: true } } : {}) }
+      );
+    });
 
     const hero = document.querySelector(".hero");
     if (hero) {
       const content = hero.querySelector(".hero-inner");
       const meta = hero.querySelector(".hero-meta");
       const media = hero.querySelector(".hero-media");
-      if (content) {
-        gsap.fromTo(content.children,
-          { y: 34, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 1.05, stagger: 0.12, ease: "power3.out", delay: 0.18 }
-        );
+      if (content && !content.dataset.motionReady) {
+        content.dataset.motionReady = "true";
+        gsap.fromTo(content.children, { y: 30, autoAlpha: 0 }, {
+          y: 0, autoAlpha: 1, duration: 1.15, stagger: 0.13, ease: "power3.out", delay: 0.18
+        });
       }
-      if (meta) gsap.fromTo(meta, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.7, ease: "power2.out" });
-      if (media && window.ScrollTrigger) {
-        gsap.to(media, { scale: 1.16, yPercent: 10, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.8 } });
+      if (meta) gsap.fromTo(meta, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.9, delay: 0.65, ease: "power2.out" });
+      if (media && hasTrigger) {
+        gsap.to(media, { scale: 1.13, yPercent: 8, ease: "none",
+          scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.9 } });
       }
     }
 
-    // Editorial image parallax: restrained depth, only while each image is in view.
-    if (window.ScrollTrigger) {
-      document.querySelectorAll(".category-tile img, .story-image img").forEach(image => {
-        if (image.dataset.parallaxReady === "true") return;
+    // Layered image movement stays subtle to preserve the editorial composition.
+    if (hasTrigger) {
+      document.querySelectorAll(".category-tile img, .catalog-editorial-image img").forEach(image => {
+        if (image.dataset.parallaxReady) return;
         image.dataset.parallaxReady = "true";
-        gsap.fromTo(image,
-          { yPercent: -5, scale: 1.08 },
-          {
-            yPercent: 5, scale: 1.12, ease: "none",
-            scrollTrigger: {
-              trigger: image.closest(".category-tile, .story-image") || image,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.65
-            }
-          }
-        );
+        gsap.fromTo(image, { yPercent: -3, scale: 1.055 }, {
+          yPercent: 3, scale: 1.09, ease: "none",
+          scrollTrigger: { trigger: image.parentElement, start: "top bottom", end: "bottom top", scrub: 0.75 }
+        });
       });
+      const storyImage = document.querySelector(".story-image");
+      if (storyImage) {
+        gsap.fromTo(storyImage, { backgroundPosition: "center 34%" }, {
+          backgroundPosition: "center 66%", ease: "none",
+          scrollTrigger: { trigger: storyImage, start: "top bottom", end: "bottom top", scrub: 0.8 }
+        });
+      }
     }
 
-    reveal("[data-reveal]", { stagger: 0.08, y: 24, duration: 0.85 });
-    reveal(".intro > *", { stagger: 0.09, y: 22 });
-    reveal(".category-edit-heading > *", { stagger: 0.08, y: 22 });
-    reveal(".category-tile", { stagger: 0.1, y: 30, duration: 1 });
-    reveal(".section-heading > *", { stagger: 0.08, y: 20 });
-    reveal(".story-image", { y: 0, duration: 1.1 });
-    reveal(".story-content > *", { stagger: 0.08, y: 24 });
-    reveal(".value-card", { stagger: 0.1, y: 24 });
-    reveal(".payment-intro > *, .payment-grid article", { stagger: 0.07, y: 22 });
-    reveal(".newsletter > *", { stagger: 0.08, y: 20 });
+    const revealGroups = [
+      [".intro > *", 0.09, 22],
+      [".section-heading > *", 0.08, 20],
+      [".category-edit-heading > *", 0.08, 20],
+      [".category-tile", 0.11, 28],
+      [".story-content > *", 0.08, 20],
+      [".value-card", 0.1, 22],
+      [".payment-intro > *, .payment-grid article", 0.07, 20],
+      [".newsletter > *", 0.08, 18],
+      [".shelf-card", 0.08, 20]
+    ];
+    revealGroups.forEach(([selector, stagger, y]) => {
+      document.querySelectorAll(selector).forEach((element, index) => {
+        if (element.dataset.motionReady) return;
+        element.dataset.motionReady = "true";
+        gsap.fromTo(element, { autoAlpha: 0, y }, {
+          autoAlpha: 1, y: 0, duration: 0.88, delay: Math.min(index * stagger, 0.32), ease: "power3.out",
+          ...(hasTrigger ? { scrollTrigger: { trigger: element, start: "top 90%", once: true } } : {})
+        });
+      });
+    });
 
     const productRoot = document.querySelector("#product-grid");
-    if (productRoot) {
-      const animateCards = () => reveal("#product-grid .product-card", { stagger: 0.07, y: 22, scale: 0.985, duration: 0.72 });
+    if (productRoot && hasTrigger) {
+      const animateCards = () => {
+        productRoot.querySelectorAll(".product-card:not([data-motion-ready])").forEach((card, index) => {
+          card.dataset.motionReady = "true";
+          gsap.fromTo(card, { autoAlpha: 0, y: 20 }, {
+            autoAlpha: 1, y: 0, duration: 0.68, delay: Math.min(index * 0.045, 0.24), ease: "power2.out"
+          });
+        });
+      };
       animateCards();
-      const observer = new MutationObserver(animateCards);
-      observer.observe(productRoot, { childList: true });
+      new MutationObserver(animateCards).observe(productRoot, { childList: true });
     }
 
-    const header = document.querySelector(".site-header");
-    if (header && window.ScrollTrigger) {
-      window.ScrollTrigger.create({
-        start: 24,
-        onUpdate: self => header.classList.toggle("scrolled", self.scroll() > 24)
-      });
-    }
+    if (hasTrigger) window.ScrollTrigger.refresh();
     window.addEventListener("load", () => window.ScrollTrigger?.refresh(), { once: true });
   } catch (error) {
-    console.warn("GSAP enhancement unavailable; CSS and native interactions remain active.", error);
+    console.warn("GSAP enhancement unavailable; native transitions remain active.", error);
   }
 
   import("https://cdn.jsdelivr.net/npm/motion@12.23.24/+esm").then(({ animate }) => {
-    if (reduce || !animate) return;
-    const pressables = document.querySelectorAll(".button,.header-action,.hero-arrow,.category-tile,.product-quick,.product-view,.product-save");
-    pressables.forEach(element => {
+    if (reduce || !finePointer || !animate) return;
+    document.querySelectorAll(".button,.header-action,.hero-arrow,.category-tile,.shelf-card-image,.product-preview,.product-view,.product-save").forEach(element => {
+      let active = false;
       element.addEventListener("pointerenter", () => {
-        if (element.matches(":disabled")) return;
-        animate(element, { y: -2 }, { duration: 0.22, easing: "ease-out" });
+        if (active || element.matches(":disabled")) return;
+        active = true;
+        animate(element, { y: -2 }, { duration: 0.24, easing: [0.22, 1, 0.36, 1] });
       });
       element.addEventListener("pointerleave", () => {
-        animate(element, { y: 0 }, { duration: 0.28, easing: "ease-out" });
+        active = false;
+        animate(element, { y: 0 }, { duration: 0.34, easing: [0.22, 1, 0.36, 1] });
       });
     });
-  }).catch(error => console.warn("Motion micro-interactions unavailable; CSS hover states remain active.", error));
+  }).catch(error => console.warn("Motion micro-interactions unavailable; CSS remains active.", error));
 })();
