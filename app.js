@@ -43,7 +43,7 @@ function filteredProducts(query=state.search){
  return list;
 }
 function syncCatalogControls(list){
- $('.filter-button').forEach(button=>{
+ $$('.filter-button').forEach(button=>{
   const key=button.dataset.filter;
   const count=key==='all'?products.length:products.filter(product=>product.category===key).length;
   let badge=button.querySelector('.filter-count');
