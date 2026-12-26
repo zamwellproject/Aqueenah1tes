@@ -1,15 +1,19 @@
-# AQUEENAH EXCLUSIVE — Frontend Preview
+# AQUEENAH EXCLUSIVE — Frontend
 
-A responsive editorial-cinematic storefront preview built as a static website for GitHub Pages.
+A static, responsive editorial storefront preview designed for GitHub Pages.
 
-## Preview locally
-Open `index.html` in a browser.
+## Files
+- index.html — semantic page structure and metadata
+- styles.css — responsive design system, typography, layout, motion, and accessibility states
+- app.js — collection filtering, search preview, mobile navigation, shopping-bag preview, and UI feedback
 
-## Publish with GitHub Pages
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select the default branch (usually `main`) and folder **/(root)**.
-4. Save. GitHub will publish the site at the repository's Pages URL.
+## Publish on GitHub Pages
+1. Open Settings → Pages.
+2. Under Build and deployment, choose Deploy from a branch.
+3. Choose branch main and folder /(root), then save.
+4. Wait for the Pages deployment to finish.
 
-## Important
-This is a frontend prototype only. Product names, imagery, and zero/placeholder prices are illustrative. Cart interactions are browser-only; checkout, payment, customer accounts, inventory, and admin dashboard are not connected. Replace demo content with approved brand assets and verified product information before public launch.
+## Before a public launch
+This is still a frontend preview. Product names, photos, prices, stock, and product descriptions are placeholders and must be replaced with approved AQUEENAH EXCLUSIVE content. The shopping bag is local to the page; checkout, payment, inventory, accounts, and admin are not connected. Newsletter signup currently displays preview feedback only.
+
+The design uses Google Fonts and Unsplash-hosted editorial placeholder images. Replace these with licensed brand assets before launch. The page respects reduced-motion preferences and includes keyboard-operable controls, semantic landmarks, and responsive layouts.
