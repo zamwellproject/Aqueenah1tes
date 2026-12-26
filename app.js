@@ -165,6 +165,7 @@ function resetHeroProgress(){
  heroProgress.style.animation=motionOK?"hero-progress 7.2s linear forwards":"none";
 }
 function setHero(index){
+ if(!hero||!heroMedia)return;
  const next=(index+slides.length)%slides.length;
  if(next===state.heroSlide&&hero.dataset.initialized==="true")return;
  state.heroSlide=next;
@@ -198,6 +199,7 @@ const startHero=()=>{
  if(heroProgress)heroProgress.style.animationPlayState="running";
 };
 const stopHero=()=>{
+ if(!hero)return;
  if(heroTimer){clearInterval(heroTimer);heroTimer=null;}
  hero.classList.add("is-paused");
  if(heroProgress)heroProgress.style.animationPlayState="paused";
