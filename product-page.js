@@ -40,8 +40,8 @@ const productMedia=(Array.isArray(product.media)?product.media:[])
 if(!productMedia.length&&mediaUrl(product.image))productMedia.push({type:"image",src:mediaUrl(product.image),poster:"",alt:product.name});
 const renderMedia=item=>item.type==="video"
  ? '<video class="product-media-video" controls playsinline preload="metadata"'+(item.poster?' poster="'+safe(item.poster)+'"':'')+' aria-label="'+safe(item.alt)+'"><source src="'+safe(item.src)+'"><span>Browser tidak mendukung pemutaran video.</span></video>'
- : '<img class="product-media-image" src="'+safe(item.src)+'" alt="'+safe(item.alt)+'" fetchpriority="high">';
-const galleryMarkup='<div class="product-gallery" data-reveal><div class="product-gallery-main" id="product-gallery-main">'+(productMedia[0]?renderMedia(productMedia[0]):'<div class="product-media-empty">Media produk belum tersedia</div>')+'<button class="gallery-zoom" id="gallery-zoom" type="button" aria-label="Perbesar foto produk"'+(productMedia[0]?.type==="video"?' hidden':'')+'>Perbesar foto <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span></button><span class="product-gallery-caption">Aqueenah Exclusive · Editorial preview</span><span class="product-media-status" id="product-media-status" aria-live="polite" aria-atomic="true"></span></div>'+(productMedia.length>1?'<div class="product-gallery-thumbnails" role="group" aria-label="Pilih media produk">'+productMedia.map((item,index)=>'<button class="product-media-thumb'+(index===0?' is-active':'')+'" type="button" data-media-index="'+index+'" aria-label="'+(item.type==="video"?'Putar video':'Lihat foto')+' '+(index+1)+'" aria-pressed="'+(index===0)+'">'+(item.type==="video"?(item.poster?'<img src="'+safe(item.poster)+'" alt="" loading="lazy">':'')+'<span class="product-media-play material-symbols-outlined" aria-hidden="true">play_circle</span>':'<img src="'+safe(item.src)+'" alt="" loading="lazy">')+'</button>').join("")+'</div>':'')+'</div>';
+ : '<img class="product-media-image" src="'+safe(item.src)+'" alt="'+safe(item.alt)+'" decoding="async" fetchpriority="high">';
+const galleryMarkup='<div class="product-gallery" data-reveal><div class="product-gallery-main" id="product-gallery-main" role="group" tabindex="0" aria-label="Galeri media produk. Gunakan tombol panah kiri dan kanan untuk berpindah media.">'+(productMedia[0]?renderMedia(productMedia[0]):'<div class="product-media-empty">Media produk belum tersedia</div>')+'<button class="gallery-zoom" id="gallery-zoom" type="button" aria-label="Perbesar foto produk"'+(productMedia[0]?.type==="video"?' hidden':'')+'>Perbesar foto <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span></button><span class="product-gallery-caption">Aqueenah Exclusive · Editorial preview</span><span class="product-media-status" id="product-media-status" aria-live="polite" aria-atomic="true"></span></div>'+(productMedia.length>1?'<div class="product-gallery-thumbnails" role="group" aria-label="Pilih media produk">'+productMedia.map((item,index)=>'<button class="product-media-thumb'+(index===0?' is-active':'')+'" type="button" data-media-index="'+index+'" aria-label="'+(item.type==="video"?'Putar video':'Lihat foto')+' '+(index+1)+'" aria-pressed="'+(index===0)+'">'+(item.type==="video"?(item.poster?'<img src="'+safe(item.poster)+'" alt="" loading="lazy">':'')+'<span class="product-media-play material-symbols-outlined" aria-hidden="true">play_circle</span>':'<img src="'+safe(item.src)+'" alt="" loading="lazy">')+'</button>').join("")+'</div>':'')+'</div>';
 const readStoredArray=key=>{
  try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch{return[]}
 };
@@ -77,6 +77,18 @@ const mainStage=document.getElementById("product-gallery-main");
 const mediaStatus=document.getElementById("product-media-status");
 let activeMediaIndex=0;
 const setMediaStatus=message=>{if(mediaStatus)mediaStatus.textContent=message||""};
+const attachVideoFeedback=video=>{
+ if(!video)return;
+ video.addEventListener("waiting",()=>{mainStage.classList.add("is-loading");setMediaStatus("Memuat video…")});
+ video.addEventListener("playing",()=>{mainStage.classList.remove("is-loading");setMediaStatus("Video sedang diputar")});
+ video.addEventListener("canplay",()=>mainStage.classList.remove("is-loading"));
+ video.addEventListener("ended",()=>setMediaStatus("Video selesai"));
+ video.addEventListener("error",()=>{
+  mainStage.classList.remove("is-loading");
+  video.replaceWith(Object.assign(document.createElement("div"),{className:"product-media-empty",textContent:"Video tidak dapat dimuat. Periksa format dan alamat file."}));
+  setMediaStatus("Video gagal dimuat");
+ },{once:true});
+};
 const setActiveMedia=index=>{
  const item=productMedia[index];if(!item||!mainStage||index===activeMediaIndex&&mainStage.querySelector(item.type==="video"?"video":".product-media-image"))return;
  const currentVideo=mainStage.querySelector("video");
@@ -89,18 +101,15 @@ const setActiveMedia=index=>{
  galleryZoom.hidden=item.type==="video";
  document.querySelectorAll(".product-media-thumb").forEach((button,i)=>{const active=i===index;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))});
  if(item.type==="video"){
-  const video=mainStage.querySelector("video");setMediaStatus("Video siap diputar");
-  video?.addEventListener("waiting",()=>{mainStage.classList.add("is-loading");setMediaStatus("Memuat video…")});
-  video?.addEventListener("playing",()=>{mainStage.classList.remove("is-loading");setMediaStatus("Video sedang diputar")});
-  video?.addEventListener("canplay",()=>mainStage.classList.remove("is-loading"),{once:true});
-  video?.addEventListener("ended",()=>setMediaStatus("Video selesai"));
-  video?.addEventListener("error",()=>{mainStage.classList.remove("is-loading");video.replaceWith(Object.assign(document.createElement("div"),{className:"product-media-empty",textContent:"Video tidak dapat dimuat. Periksa format dan alamat file."}));setMediaStatus("Video gagal dimuat")},{once:true});
+  const video=mainStage.querySelector("video");setMediaStatus("Video siap diputar");attachVideoFeedback(video);
  }else{
+  mainStage.classList.add("is-loading");
   setMediaStatus("Memuat foto…");
   const image=mainStage.querySelector(".product-media-image");
   image?.addEventListener("load",()=>{image.classList.add("is-loaded");mainStage.classList.remove("is-loading");setMediaStatus("Foto "+(index+1)+" dari "+productMedia.length)},{once:true});
   image?.addEventListener("error",()=>{image.hidden=true;mainStage.classList.add("image-unavailable");mainStage.classList.remove("is-loading");setMediaStatus("Foto gagal dimuat")},{once:true});
-  if(image?.complete&&image.naturalWidth>0){image.classList.add("is-loaded");setMediaStatus("Foto "+(index+1)+" dari "+productMedia.length)}
+  if(image?.complete&&image.naturalWidth>0){image.classList.add("is-loaded");mainStage.classList.remove("is-loading");setMediaStatus("Foto "+(index+1)+" dari "+productMedia.length)}
+  else if(image?.complete){image.hidden=true;mainStage.classList.add("image-unavailable");mainStage.classList.remove("is-loading");setMediaStatus("Foto gagal dimuat")}
  }
 };
 document.querySelectorAll(".product-media-thumb").forEach(button=>button.addEventListener("click",()=>setActiveMedia(Number(button.dataset.mediaIndex))));
@@ -131,7 +140,19 @@ document.addEventListener("keydown",event=>{
  if(event.key==="Tab"){event.preventDefault();lightboxClose.focus()}
 });
 const initialImage=mainStage?.querySelector(".product-media-image");
-if(initialImage){initialImage.addEventListener("error",()=>{initialImage.hidden=true;mainStage.classList.add("image-unavailable");setMediaStatus("Foto gagal dimuat")},{once:true});initialImage.addEventListener("load",()=>{initialImage.classList.add("is-loaded");setMediaStatus("Foto 1 dari "+productMedia.length)},{once:true});if(initialImage.complete&&initialImage.naturalWidth>0){initialImage.classList.add("is-loaded");setMediaStatus("Foto 1 dari "+productMedia.length)}}else if(productMedia[0]?.type==="video")setMediaStatus("Video siap diputar")
+if(initialImage){
+ if(!initialImage.complete)mainStage.classList.add("is-loading");
+ initialImage.addEventListener("error",()=>{initialImage.hidden=true;mainStage.classList.add("image-unavailable");mainStage.classList.remove("is-loading");setMediaStatus("Foto gagal dimuat")},{once:true});
+ initialImage.addEventListener("load",()=>{initialImage.classList.add("is-loaded");mainStage.classList.remove("is-loading");setMediaStatus("Foto 1 dari "+productMedia.length)},{once:true});
+ if(initialImage.complete&&initialImage.naturalWidth>0){initialImage.classList.add("is-loaded");mainStage.classList.remove("is-loading");setMediaStatus("Foto 1 dari "+productMedia.length)}
+ else if(initialImage.complete){initialImage.hidden=true;mainStage.classList.add("image-unavailable");mainStage.classList.remove("is-loading");setMediaStatus("Foto gagal dimuat")}
+}else if(productMedia[0]?.type==="video"){setMediaStatus("Video siap diputar");attachVideoFeedback(mainStage.querySelector("video"))}
+mainStage?.addEventListener("keydown",event=>{
+ if(!["ArrowLeft","ArrowRight"].includes(event.key)||event.target!==mainStage)return;
+ const direction=event.key==="ArrowRight"?1:-1;
+ const next=(activeMediaIndex+direction+productMedia.length)%productMedia.length;
+ if(productMedia.length>1){event.preventDefault();setActiveMedia(next)}
+});
 const productHeader=document.querySelector(".product-page-header");
 const syncProductHeader=()=>{
  const y=Math.max(window.scrollY||0,document.documentElement.scrollTop||0);
@@ -171,7 +192,6 @@ if("IntersectionObserver"in window){
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target)}}),{threshold:.12});
  root.querySelectorAll("[data-reveal]").forEach(element=>observer.observe(element));
 }else{root.querySelectorAll("[data-reveal]").forEach(element=>element.classList.add("is-visible"))}
-root.querySelectorAll(".related-image-wrap img").forEach(image=>image.addEventListener("error",()=>{image.hidden=true;image.parentElement.classList.add("image-unavailable")},{once:true}));
 root.querySelectorAll(".related-image-wrap img").forEach(image=>image.addEventListener("error",()=>{image.hidden=true;image.parentElement.classList.add("image-unavailable")},{once:true}));
 document.getElementById("product-detail-form").addEventListener("submit",event=>{
  event.preventDefault();
