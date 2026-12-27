@@ -20,6 +20,19 @@ const specs=[
 const related=products.filter(item=>item.id!==product.id&&item.category===product.category).slice(0,3);
 const fallback=products.filter(item=>item.id!==product.id).slice(0,3-related.length);
 const recommendations=[...related,...fallback].slice(0,3);
+const mediaUrl=value=>{
+ const raw=String(value||"").trim();
+ if(!raw)return "";
+ try{const url=new URL(raw,location.href);return ["https:","http:"].includes(url.protocol)?url.href:""}catch{return ""}
+};
+const productMedia=(Array.isArray(product.media)?product.media:[])
+ .map(item=>({type:item?.type==="video"?"video":"image",src:mediaUrl(item?.src),poster:mediaUrl(item?.poster),alt:typeof item?.alt==="string"?item.alt:product.name}))
+ .filter(item=>item.src);
+if(!productMedia.length&&mediaUrl(product.image))productMedia.push({type:"image",src:mediaUrl(product.image),poster:"",alt:product.name});
+const renderMedia=item=>item.type==="video"
+ ? '<video class="product-media-video" controls playsinline preload="metadata"'+(item.poster?' poster="'+safe(item.poster)+'"':'')+' aria-label="'+safe(item.alt)+'"><source src="'+safe(item.src)+'"><span>Browser tidak mendukung pemutaran video.</span></video>'
+ : '<img class="product-media-image" src="'+safe(item.src)+'" alt="'+safe(item.alt)+'" fetchpriority="high">';
+const galleryMarkup='<div class="product-gallery" data-reveal><div class="product-gallery-main" id="product-gallery-main">'+(productMedia[0]?renderMedia(productMedia[0]):'<div class="product-media-empty">Media produk belum tersedia</div>')+'<button class="gallery-zoom" id="gallery-zoom" type="button" aria-label="Perbesar foto produk"'+(productMedia[0]?.type==="video"?' hidden':'')+'>Perbesar foto <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span></button><span class="product-gallery-caption">Aqueenah Exclusive · Editorial preview</span></div>'+(productMedia.length>1?'<div class="product-gallery-thumbnails" role="group" aria-label="Pilih media produk">'+productMedia.map((item,index)=>'<button class="product-media-thumb'+(index===0?' is-active':'')+'" type="button" data-media-index="'+index+'" aria-label="'+(item.type==="video"?'Putar video':'Lihat foto')+' '+(index+1)+'" aria-pressed="'+(index===0)+'">'+(item.type==="video"?'<span class="material-symbols-outlined" aria-hidden="true">play_circle</span>':'<img src="'+safe(item.src)+'" alt="" loading="lazy">')+'</button>').join("")+'</div>':'')+'</div>';
 const readStoredArray=key=>{
  try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch{return[]}
 };
@@ -30,13 +43,13 @@ const knownProductIds=new Set(products.map(item=>item.id));
 const savedItems=readStoredArray("aqueenah-wishlist").filter(item=>typeof item==="string"&&knownProductIds.has(item));
 const isSaved=savedItems.includes(product.id);
 root.innerHTML='<nav class="product-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="katalog.html">Collection</a><span>/</span><span>'+safe(categories[product.category]||product.category)+'</span></nav>'+
-'<div class="product-detail-layout"><div class="product-gallery-main" data-reveal><img id="product-main-image" src="'+safe(product.image)+'" alt="'+safe(product.name)+'" fetchpriority="high"><button class="gallery-zoom" id="gallery-zoom" type="button" aria-label="Perbesar foto produk">Perbesar foto <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span></button><span class="product-gallery-caption">Aqueenah Exclusive · Editorial preview</span></div>'+
+'<div class="product-detail-layout">'+galleryMarkup+''+
 '<section class="product-detail-info" data-reveal><div class="product-detail-kicker">The considered collection</div><h1>'+safe(product.name)+'</h1><div class="product-detail-category">'+safe(categories[product.category]||product.category)+'</div><div class="product-detail-price">'+(product.price?money(product.price):"Harga belum dikonfirmasi")+'</div><p class="product-detail-description">'+safe(product.description||"Informasi produk akan diperbarui setelah data resmi tersedia.")+'</p>'+
 '<div class="product-detail-trust"><span><i aria-hidden="true">01</i> Detail produk terverifikasi menyusul</span><span><i aria-hidden="true">02</i> Konfirmasi melalui Customer Care</span></div>'+
 '<form class="product-detail-form" id="product-detail-form">'+variantField+'<div class="product-detail-quantity"><span>Jumlah</span><div class="product-detail-quantity-controls"><button type="button" id="quantity-minus" aria-label="Kurangi jumlah"><span class="material-symbols-outlined" aria-hidden="true">remove</span></button><output id="quantity-value" aria-live="polite">1</output><button type="button" id="quantity-plus" aria-label="Tambah jumlah"><span class="material-symbols-outlined" aria-hidden="true">add</span></button></div></div><div class="product-detail-actions"><button class="product-detail-add" type="submit">Tambahkan ke tas <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span></button><button class="product-save-detail" id="product-save-detail" type="button" aria-pressed="'+isSaved+'">'+(isSaved?"Tersimpan":"Simpan")+'</button></div><p class="product-detail-disclaimer">Katalog ini masih dalam tahap pratinjau. Harga, stok, varian, dan spesifikasi belum menjadi konfirmasi pemesanan. Website belum memproses pembayaran.</p></form>'+
 '<div class="product-detail-accordions"><details open><summary>Product information</summary><ul>'+specs.map(([label,value])=>'<li><strong>'+safe(label)+':</strong> '+safe(value)+'</li>').join("")+'</ul></details><details><summary>Size & fit</summary><p>Panduan ukuran dan toleransi akan ditampilkan setelah data ukuran resmi disediakan oleh Aqueenah Exclusive.</p></details><details><summary>Shipping & assistance</summary><p>Untuk konfirmasi ketersediaan, pengiriman, dan informasi pemesanan, silakan hubungi Customer Care melalui kanal resmi Aqueenah.</p></details></div></section></div>'+
 '<section class="product-related" data-reveal><div class="product-related-heading"><div class="product-detail-kicker">The Aqueenah edit</div><h2>Continue <em>exploring.</em></h2></div><div class="product-related-grid">'+recommendations.map(item=>'<a class="product-related-card" href="product.html?id='+encodeURIComponent(item.id)+'"><div class="related-image-wrap"><img src="'+safe(item.image)+'" alt="'+safe(item.name)+'" loading="lazy"><span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></div><strong>'+safe(item.name)+'</strong><span>'+safe(categories[item.category]||item.category)+'</span></a>').join("")+'</div></section>'+
-'<div class="image-lightbox" id="image-lightbox" role="dialog" aria-modal="true" aria-label="Foto produk diperbesar" aria-hidden="true"><button type="button" id="image-lightbox-close" aria-label="Tutup foto"><span class="material-symbols-outlined" aria-hidden="true">close</span></button><img src="'+safe(product.image)+'" alt="'+safe(product.name)+'"></div>';
+'<div class="image-lightbox" id="image-lightbox" role="dialog" aria-modal="true" aria-label="Foto produk diperbesar" aria-hidden="true"><button type="button" id="image-lightbox-close" aria-label="Tutup foto"><span class="material-symbols-outlined" aria-hidden="true">close</span></button><img id="lightbox-image" src="'+(productMedia[0]?.type==='image'?safe(productMedia[0].src):'')+'" alt="'+safe(product.name)+'"></div>';
 let quantity=1;
 const quantityOutput=document.getElementById("quantity-value");
 document.getElementById("quantity-minus").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);quantityOutput.textContent=quantity});
@@ -50,10 +63,32 @@ saveButton.addEventListener("click",()=>{
 });
 const lightbox=document.getElementById("image-lightbox");
 const lightboxClose=document.getElementById("image-lightbox-close");
-const galleryZoom=document.getElementById("gallery-zoom");
-const openLightbox=()=>{lightbox.classList.add("is-open");lightbox.setAttribute("aria-hidden","false");document.body.classList.add("locked");lightboxClose.focus()};
-const closeLightbox=()=>{if(!lightbox.classList.contains("is-open"))return;lightbox.classList.remove("is-open");lightbox.setAttribute("aria-hidden","true");document.body.classList.remove("locked");galleryZoom.focus({preventScroll:true})};
-galleryZoom.addEventListener("click",openLightbox);
+let galleryZoom=document.getElementById("gallery-zoom");
+const mainStage=document.getElementById("product-gallery-main");
+const setActiveMedia=index=>{
+ const item=productMedia[index];if(!item||!mainStage)return;
+ const currentVideo=mainStage.querySelector("video");
+ if(currentVideo){currentVideo.pause();currentVideo.removeAttribute("src");currentVideo.querySelector("source")?.removeAttribute("src");currentVideo.load()}
+ mainStage.querySelector(".product-media-image,.product-media-video,.product-media-empty")?.remove();
+ mainStage.insertAdjacentHTML("afterbegin",renderMedia(item));
+ galleryZoom=document.getElementById("gallery-zoom");
+ galleryZoom.hidden=item.type==="video";
+ const nextVideo=mainStage.querySelector("video");
+ if(nextVideo){nextVideo.addEventListener("error",()=>{nextVideo.replaceWith(Object.assign(document.createElement("div"),{className:"product-media-empty",textContent:"Video tidak dapat dimuat. Periksa format dan alamat file."})),{once:true})}
+ document.querySelectorAll(".product-media-thumb").forEach((button,i)=>{const active=i===index;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))});
+};
+document.querySelectorAll(".product-media-thumb").forEach(button=>button.addEventListener("click",()=>setActiveMedia(Number(button.dataset.mediaIndex))));
+const lightbox=document.getElementById("image-lightbox");
+const lightboxClose=document.getElementById("image-lightbox-close");
+const lightboxImage=document.getElementById("lightbox-image");
+const openLightbox=()=>{
+ const active=mainStage?.querySelector(".product-media-image");
+ if(!active)return;
+ lightboxImage.src=active.currentSrc||active.src;lightboxImage.alt=active.alt;
+ lightbox.classList.add("is-open");lightbox.setAttribute("aria-hidden","false");document.body.classList.add("locked");lightboxClose.focus()
+};
+const closeLightbox=()=>{if(!lightbox.classList.contains("is-open"))return;lightbox.classList.remove("is-open");lightbox.setAttribute("aria-hidden","true");document.body.classList.remove("locked");galleryZoom?.focus({preventScroll:true})};
+galleryZoom?.addEventListener("click",openLightbox);
 lightboxClose.addEventListener("click",closeLightbox);
 lightbox.addEventListener("click",event=>{if(event.target===lightbox)closeLightbox()});
 document.addEventListener("keydown",event=>{
@@ -61,6 +96,8 @@ document.addEventListener("keydown",event=>{
  if(event.key==="Escape"){event.preventDefault();closeLightbox();return}
  if(event.key==="Tab"){event.preventDefault();lightboxClose.focus()}
 });
+const initialImage=mainStage?.querySelector(".product-media-image");
+if(initialImage){initialImage.addEventListener("error",()=>{initialImage.hidden=true;mainStage.classList.add("image-unavailable")},{once:true});initialImage.addEventListener("load",()=>initialImage.classList.add("is-loaded"),{once:true});if(initialImage.complete&&initialImage.naturalWidth>0)initialImage.classList.add("is-loaded")}
 const productHeader=document.querySelector(".product-page-header");
 const syncProductHeader=()=>{
  const y=Math.max(window.scrollY||0,document.documentElement.scrollTop||0);
@@ -100,11 +137,7 @@ if("IntersectionObserver"in window){
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target)}}),{threshold:.12});
  root.querySelectorAll("[data-reveal]").forEach(element=>observer.observe(element));
 }else{root.querySelectorAll("[data-reveal]").forEach(element=>element.classList.add("is-visible"))}
-const mainImage=document.getElementById("product-main-image");
-const markMainImageLoaded=()=>mainImage.classList.add("is-loaded");
-mainImage.addEventListener("load",markMainImageLoaded,{once:true});
-mainImage.addEventListener("error",()=>{mainImage.hidden=true;mainImage.parentElement.classList.add("image-unavailable")},{once:true});
-if(mainImage.complete&&mainImage.naturalWidth>0)markMainImageLoaded();
+root.querySelectorAll(".related-image-wrap img").forEach(image=>image.addEventListener("error",()=>{image.hidden=true;image.parentElement.classList.add("image-unavailable")},{once:true}));
 root.querySelectorAll(".related-image-wrap img").forEach(image=>image.addEventListener("error",()=>{image.hidden=true;image.parentElement.classList.add("image-unavailable")},{once:true}));
 document.getElementById("product-detail-form").addEventListener("submit",event=>{
  event.preventDefault();
