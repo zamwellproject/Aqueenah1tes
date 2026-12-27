@@ -1263,3 +1263,86 @@ html{scroll-padding-top:112px}
  .catalog-page .catalog-pagination button,
  .catalog-page .site-header{animation:none!important;transition:none!important}
 }
+
+
+/* Phase 1 — shared visual language across every storefront page */
+:root{
+ --surface-soft:#eeece6;
+ --surface-image:#e8e3d9;
+ --text-muted:#817b71;
+ --accent-muted:#92784f;
+ --ease-editorial:cubic-bezier(.2,.7,.2,1);
+ --ease-settle:cubic-bezier(.2,.65,.2,1);
+ --content-wide:min(1440px,calc(100% - 112px));
+}
+html{scroll-padding-top:110px}
+body{ text-rendering:optimizeLegibility }
+h1,h2,h3{ text-wrap:balance }
+p{ text-wrap:pretty }
+a,button,select{-webkit-tap-highlight-color:transparent}
+.eyebrow,.catalog-index,.catalog-results-label,.product-detail-kicker{
+ color:var(--accent-muted);
+}
+.product-page .product-page-header{
+ display:grid;
+ grid-template-columns:1fr auto 1fr;
+ align-items:center;
+ height:82px;
+ padding:0 max(5.5vw,24px);
+ position:sticky;
+ top:0;
+ z-index:90;
+ background:rgba(11,11,10,.97);
+ color:#fff;
+ border-bottom:1px solid rgba(255,255,255,.09);
+ transition:top .42s var(--ease-settle),width .42s var(--ease-settle),height .42s var(--ease-settle),margin .42s var(--ease-settle),border-radius .42s var(--ease-settle),background .42s ease,box-shadow .42s ease;
+}
+.product-page .product-page-header .brand{color:#fff}
+.product-page .product-page-header .primary-nav{display:flex;align-items:center;gap:clamp(18px,2.5vw,38px)}
+.product-page .product-page-header .header-tools{justify-self:end;display:flex;align-items:center;gap:20px}
+.product-page .product-page-header .header-action{display:inline-flex;align-items:center;gap:8px;color:#e9e6df;text-decoration:none}
+.product-page .product-page-header .menu-button{display:none}
+.product-page .product-page-header.is-floating{
+ top:12px;
+ width:min(1440px,calc(100% - 48px));
+ height:68px;
+ margin:0 auto;
+ padding-inline:clamp(20px,4vw,58px);
+ border:1px solid rgba(255,255,255,.12);
+ border-radius:999px;
+ background:rgba(15,14,12,.88);
+ box-shadow:0 14px 42px rgba(0,0,0,.16);
+ backdrop-filter:blur(18px);
+ -webkit-backdrop-filter:blur(18px);
+}
+.product-page .product-page-header a{transition:color .25s ease,opacity .25s ease}
+.product-page .product-page-header a:hover{opacity:.76}
+@media(max-width:900px){
+ .product-page .product-page-header{height:70px;grid-template-columns:1fr auto;padding:0 20px}
+ .product-page .product-page-header .primary-nav{
+  display:flex!important;position:fixed;z-index:89;top:70px;left:0;right:0;bottom:0;
+  min-height:calc(100dvh - 70px);padding:clamp(34px,8vh,76px) 26px 48px;
+  background:#0b0b0a;border-top:1px solid rgba(255,255,255,.1);
+  align-items:stretch;justify-content:flex-start;flex-direction:column;gap:0;
+  visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-12px);
+  transition:opacity .32s ease,transform .42s var(--ease-editorial),visibility .32s;
+ }
+ .product-page .product-page-header .primary-nav.is-open{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0)}
+ .product-page .product-page-header .primary-nav a{
+  display:flex;align-items:center;min-height:clamp(62px,10vh,88px);
+  border-bottom:1px solid rgba(255,255,255,.13);
+  font:400 clamp(30px,8vw,48px)/1 var(--serif);letter-spacing:-.015em;text-transform:none;color:#f4f0e8;
+ }
+ .product-page .product-page-header .primary-nav a:before{content:none}
+ .product-page .product-page-header .menu-button{display:inline-flex;position:relative;z-index:91}
+ .product-page .product-page-header.is-floating{top:8px;width:calc(100% - 20px);height:64px;min-height:64px;padding-inline:18px;border-radius:18px}
+ .product-page .product-page-header .brand{font-size:19px}
+}
+@media(max-width:520px){
+ .product-page .product-page-header .header-tools{gap:14px}
+ .product-page .product-page-header .header-action{font-size:8px}
+ .product-page .product-page-header.is-floating .brand{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ .product-page .product-page-header,.product-page .product-page-header a,.product-page .product-page-header .primary-nav{transition:none!important}
+}
