@@ -1234,3 +1234,32 @@ html{scroll-padding-top:112px}
  .catalog-page .site-header.scrolled{top:8px;left:50%;width:calc(100% - 20px);height:64px;min-height:64px;border-radius:18px;transform:translateX(-50%)}
 }
 @media(prefers-reduced-motion:reduce){.catalog-page .site-header.scrolled{transition:none!important}}
+
+
+/* Stage 5–6: accessible modal states and restrained interaction motion */
+.catalog-page .drawer[aria-hidden="true"],
+.catalog-page .search-panel[aria-hidden="true"],
+.catalog-page .quick-view[aria-hidden="true"],
+.catalog-page .compare-panel[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+.catalog-page .drawer[aria-hidden="false"],
+.catalog-page .search-panel[aria-hidden="false"],
+.catalog-page .quick-view[aria-hidden="false"],
+.catalog-page .compare-panel[aria-hidden="false"]{visibility:visible;pointer-events:auto}
+.catalog-page .filter-button,
+.catalog-page .product-compare,
+.catalog-page .product-preview,
+.catalog-page .product-view,
+.catalog-page .saved-filter,
+.catalog-page .catalog-pagination button{ -webkit-tap-highlight-color:transparent }
+.catalog-page .product-grid .product-card img{backface-visibility:hidden}
+@media(hover:hover) and (pointer:fine){
+ .catalog-page .filter-button:hover:not([aria-pressed="true"]){color:var(--ink)}
+ .catalog-page .catalog-pagination button:hover:not(:disabled){border-color:var(--gold)}
+}
+@media(prefers-reduced-motion:reduce){
+ .catalog-page .product-card,
+ .catalog-page .product-card img,
+ .catalog-page .filter-button,
+ .catalog-page .catalog-pagination button,
+ .catalog-page .site-header{animation:none!important;transition:none!important}
+}
