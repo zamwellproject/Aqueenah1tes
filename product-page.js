@@ -74,7 +74,7 @@ const setActiveMedia=index=>{
  galleryZoom=document.getElementById("gallery-zoom");
  galleryZoom.hidden=item.type==="video";
  const nextVideo=mainStage.querySelector("video");
- if(nextVideo){nextVideo.addEventListener("error",()=>{nextVideo.replaceWith(Object.assign(document.createElement("div"),{className:"product-media-empty",textContent:"Video tidak dapat dimuat. Periksa format dan alamat file."})),{once:true})}
+ if(nextVideo){nextVideo.addEventListener("error",()=>{nextVideo.replaceWith(Object.assign(document.createElement("div"),{className:"product-media-empty",textContent:"Video tidak dapat dimuat. Periksa format dan alamat file."}))},{once:true})}
  document.querySelectorAll(".product-media-thumb").forEach((button,i)=>{const active=i===index;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))});
 };
 document.querySelectorAll(".product-media-thumb").forEach(button=>button.addEventListener("click",()=>setActiveMedia(Number(button.dataset.mediaIndex))));
