@@ -1419,3 +1419,28 @@ a,button,select{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
  .product-page .product-detail-accordions details,.product-page .product-detail-accordions summary{transition:none!important}
 }
+
+
+/* Stage 2 — cinematic gallery feedback and touch refinement */
+.product-page .product-gallery-main{touch-action:pan-y;isolation:isolate}
+.product-page .product-gallery-main>.product-media-image{will-change:opacity,transform}
+.product-page .product-gallery-main.is-loading:before{content:"";position:absolute;z-index:2;top:50%;left:50%;width:28px;height:28px;margin:-14px;border:1px solid rgba(128,112,84,.25);border-top-color:var(--accent-muted);border-radius:50%;animation:aq-media-spin .8s linear infinite;pointer-events:none}
+@keyframes aq-media-spin{to{transform:rotate(360deg)}}
+.product-page .product-media-status{position:absolute;z-index:3;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:6px 9px;background:rgba(20,19,17,.62);color:#fff;font-size:8px;letter-spacing:.08em;opacity:0;pointer-events:none;transition:opacity .25s}
+.product-page .product-gallery-main.is-loading .product-media-status{opacity:1}
+.product-page .product-media-thumb{cursor:pointer;transform:translateZ(0)}
+.product-page .product-media-thumb:hover{opacity:1;transform:translateY(-2px)}
+.product-page .product-media-thumb .product-media-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(12,12,11,.28);font-size:30px}
+.product-page .product-media-thumb:active{transform:scale(.97)}
+.product-page .product-gallery-main .gallery-zoom{z-index:4}
+.product-page .image-lightbox{overscroll-behavior:contain}
+.product-page .image-lightbox img{max-width:min(92vw,1200px);max-height:88vh;object-fit:contain}
+@media(max-width:800px){
+ .product-page .product-gallery-thumbnails{gap:8px;padding-top:10px;scroll-snap-type:x proximity}
+ .product-page .product-media-thumb{scroll-snap-align:start}
+ .product-page .product-gallery-main{touch-action:pan-y}
+}
+@media(prefers-reduced-motion:reduce){
+ .product-page .product-gallery-main.is-loading:before{animation:none}
+ .product-page .product-media-status,.product-page .product-media-thumb{transition:none!important}
+}
