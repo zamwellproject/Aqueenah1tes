@@ -78,8 +78,6 @@ const setActiveMedia=index=>{
  document.querySelectorAll(".product-media-thumb").forEach((button,i)=>{const active=i===index;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))});
 };
 document.querySelectorAll(".product-media-thumb").forEach(button=>button.addEventListener("click",()=>setActiveMedia(Number(button.dataset.mediaIndex))));
-const lightbox=document.getElementById("image-lightbox");
-const lightboxClose=document.getElementById("image-lightbox-close");
 const lightboxImage=document.getElementById("lightbox-image");
 const openLightbox=()=>{
  const active=mainStage?.querySelector(".product-media-image");
