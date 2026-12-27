@@ -20,7 +20,14 @@ const specs=[
 const related=products.filter(item=>item.id!==product.id&&item.category===product.category).slice(0,3);
 const fallback=products.filter(item=>item.id!==product.id).slice(0,3-related.length);
 const recommendations=[...related,...fallback].slice(0,3);
-const savedItems=(()=>{try{return JSON.parse(localStorage.getItem("aqueenah-wishlist")||"[]")}catch{return[]}})();
+const readStoredArray=key=>{
+ try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch{return[]}
+};
+const writeStoredArray=(key,value)=>{
+ try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}
+};
+const knownProductIds=new Set(products.map(item=>item.id));
+const savedItems=readStoredArray("aqueenah-wishlist").filter(item=>typeof item==="string"&&knownProductIds.has(item));
 const isSaved=savedItems.includes(product.id);
 root.innerHTML='<nav class="product-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="katalog.html">Collection</a><span>/</span><span>'+safe(categories[product.category]||product.category)+'</span></nav>'+
 '<div class="product-detail-layout"><div class="product-gallery-main" data-reveal><img id="product-main-image" src="'+safe(product.image)+'" alt="'+safe(product.name)+'" fetchpriority="high"><button class="gallery-zoom" id="gallery-zoom" type="button" aria-label="Perbesar foto produk">Perbesar foto <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span></button><span class="product-gallery-caption">Aqueenah Exclusive · Editorial preview</span></div>'+
@@ -36,10 +43,10 @@ document.getElementById("quantity-minus").addEventListener("click",()=>{quantity
 document.getElementById("quantity-plus").addEventListener("click",()=>{quantity=Math.min(20,quantity+1);quantityOutput.textContent=quantity});
 const saveButton=document.getElementById("product-save-detail");
 saveButton.addEventListener("click",()=>{
- let saved=[];try{saved=JSON.parse(localStorage.getItem("aqueenah-wishlist")||"[]")}catch{}
+ const saved=readStoredArray("aqueenah-wishlist").filter(item=>typeof item==="string"&&knownProductIds.has(item));
  const active=saved.includes(product.id);
- saved=active?saved.filter(item=>item!==product.id):[...saved,product.id];
- try{localStorage.setItem("aqueenah-wishlist",JSON.stringify(saved));saveButton.setAttribute("aria-pressed",String(!active));saveButton.textContent=active?"Simpan":"Tersimpan"}catch{}
+ const next=active?saved.filter(item=>item!==product.id):[...saved,product.id];
+ if(writeStoredArray("aqueenah-wishlist",next)){saveButton.setAttribute("aria-pressed",String(!active));saveButton.textContent=active?"Simpan":"Tersimpan"}
 });
 const lightbox=document.getElementById("image-lightbox");
 const lightboxClose=document.getElementById("image-lightbox-close");
@@ -72,9 +79,14 @@ document.getElementById("product-detail-form").addEventListener("submit",event=>
  event.preventDefault();
  const variant=document.getElementById("product-variant")?.value||"";
  if(document.getElementById("product-variant")&&!variant)return;
- let bag=[];try{bag=JSON.parse(localStorage.getItem("aqueenah-bag")||"[]")}catch{}
+ const bag=readStoredArray("aqueenah-bag").map(item=>typeof item==="string"?{id:item,variant:"",quantity:1}:item)
+  .filter(item=>item&&typeof item==="object"&&knownProductIds.has(item.id))
+  .map(item=>({id:item.id,variant:typeof item.variant==="string"?item.variant:"",quantity:Math.max(1,Math.min(20,Number.parseInt(item.quantity,10)||1))}));
  const existing=bag.find(item=>item.id===product.id&&item.variant===variant);
- if(existing)existing.quantity=Math.min(20,(existing.quantity||1)+quantity);else bag.push({id:product.id,variant,quantity});
- try{localStorage.setItem("aqueenah-bag",JSON.stringify(bag));sessionStorage.setItem("aqueenah-added-notice","Produk ditambahkan ke tas.");location.href="katalog.html"}catch{alert("Penyimpanan browser tidak tersedia. Silakan coba kembali.")}
+ if(existing)existing.quantity=Math.min(20,existing.quantity+quantity);else bag.push({id:product.id,variant,quantity:Math.max(1,Math.min(20,quantity))});
+ if(writeStoredArray("aqueenah-bag",bag)){
+  try{sessionStorage.setItem("aqueenah-added-notice","Produk ditambahkan ke tas.");location.href="katalog.html"}
+  catch{location.href="katalog.html"}
+ }else{window.alert("Penyimpanan browser tidak tersedia. Silakan coba kembali.")}
 });
 })();
