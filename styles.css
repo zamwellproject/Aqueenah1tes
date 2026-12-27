@@ -1625,3 +1625,13 @@ a,button,select{-webkit-tap-highlight-color:transparent}
   transform:none!important;
  }
 }
+
+
+/* Stage 2 — dependable video presentation */
+.product-page .product-gallery-main>.product-media-video{display:block;max-width:100%;outline-offset:4px}
+.product-page .product-gallery-main>.product-media-video:focus-visible{outline:2px solid var(--accent-muted)}
+.product-page .product-gallery-main:has(>.product-media-video){background:#111}
+.product-page .product-gallery-main:has(>.product-media-video) .product-gallery-caption{background:rgba(20,19,17,.68);color:#fff}
+.product-page .product-gallery-main.is-loading .product-media-status{opacity:1}
+.product-page .product-gallery-main:not(.is-loading) .product-media-status{opacity:0}
+@media(prefers-reduced-motion:reduce){.product-page .product-gallery-main.is-loading:before{animation:none}}
