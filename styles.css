@@ -1059,7 +1059,7 @@ html{scroll-padding-top:112px}
 /* Unified responsive navigation: one breakpoint, one predictable menu state */
 .site-header{z-index:100;isolation:isolate}
 .site-header.scrolled{position:sticky}
-@media(min-width:761px){
+@media(min-width:901px){
  .site-header .primary-nav{display:flex!important;position:static;opacity:1;visibility:visible;transform:none;pointer-events:auto}
  .site-header .menu-button{display:none!important}
 }
@@ -1170,7 +1170,6 @@ html{scroll-padding-top:112px}
   .site-header .menu-button .material-symbols-outlined{font-size:21px}
   .site-header .action-word{display:none}
   .site-header .header-action .material-symbols-outlined{font-size:20px}
-  .site-header .home-catalog-link{display:none}
   .site-header.scrolled{transform:none}
   body.nav-open{overflow:hidden}
 }
