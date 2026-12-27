@@ -1444,3 +1444,41 @@ a,button,select{-webkit-tap-highlight-color:transparent}
  .product-page .product-gallery-main.is-loading:before{animation:none}
  .product-page .product-media-status,.product-page .product-media-thumb{transition:none!important}
 }
+
+/* Stage 2 finish — gallery loading, keyboard focus and media resilience */
+.product-page .product-gallery-main:focus-visible{
+ outline:2px solid var(--accent-muted);
+ outline-offset:4px;
+}
+.product-page .product-gallery-main.is-loading{
+ cursor:progress;
+}
+.product-page .product-gallery-main>.product-media-image[hidden]{
+ display:none!important;
+}
+.product-page .product-gallery-main>.product-media-video{
+ max-width:100%;
+}
+.product-page .product-media-thumb[aria-pressed="true"]{
+ border-color:var(--accent-muted);
+ opacity:1;
+}
+.product-page .product-media-thumb img{
+ pointer-events:none;
+}
+.product-page .product-gallery-main .product-media-status{
+ font-variant-numeric:tabular-nums;
+}
+@media(hover:hover) and (pointer:fine){
+ .product-page .product-media-thumb:hover{
+  border-color:rgba(146,120,79,.6);
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .product-page .product-gallery-main>.product-media-image{
+  will-change:auto;
+ }
+ .product-page .product-gallery-main.is-loading:before{
+  animation:none;
+ }
+}
