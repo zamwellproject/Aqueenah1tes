@@ -62,9 +62,40 @@ document.addEventListener("keydown",event=>{
  if(event.key==="Tab"){event.preventDefault();lightboxClose.focus()}
 });
 const productHeader=document.querySelector(".product-page-header");
-const syncProductHeader=()=>productHeader?.classList.toggle("is-floating",window.scrollY>48);
+const syncProductHeader=()=>{
+ const y=Math.max(window.scrollY||0,document.documentElement.scrollTop||0);
+ productHeader?.classList.toggle("is-floating",y>48);
+ const progress=document.getElementById("scroll-progress-fill");
+ const max=document.documentElement.scrollHeight-window.innerHeight;
+ if(progress)progress.style.width=(max>0?y/max*100:0)+"%";
+};
 window.addEventListener("scroll",syncProductHeader,{passive:true});
+window.addEventListener("resize",syncProductHeader,{passive:true});
 syncProductHeader();
+
+const menuButton=document.getElementById("menu-toggle");
+const primaryNav=document.getElementById("primary-nav");
+const menuIcon=menuButton?.querySelector(".material-symbols-outlined");
+const setMobileMenu=(open,restoreFocus=false)=>{
+ if(!menuButton||!primaryNav)return;
+ menuButton.setAttribute("aria-expanded",String(open));
+ menuButton.setAttribute("aria-label",open?"Tutup navigasi":"Buka navigasi");
+ primaryNav.classList.toggle("is-open",open);
+ document.body.classList.toggle("nav-open",open);
+ if(menuIcon)menuIcon.textContent=open?"close":"menu";
+ if(open)window.setTimeout(()=>primaryNav.querySelector("a")?.focus(),80);
+ else if(restoreFocus)menuButton.focus();
+};
+menuButton?.addEventListener("click",()=>setMobileMenu(menuButton.getAttribute("aria-expanded")!=="true"));
+primaryNav?.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>setMobileMenu(false)));
+document.addEventListener("click",event=>{
+ if(menuButton?.getAttribute("aria-expanded")!=="true")return;
+ if(!primaryNav?.contains(event.target)&&!menuButton?.contains(event.target))setMobileMenu(false);
+});
+window.matchMedia("(min-width: 901px)").addEventListener("change",event=>{if(event.matches)setMobileMenu(false)});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&menuButton?.getAttribute("aria-expanded")==="true")setMobileMenu(false,true);
+});
 if("IntersectionObserver"in window){
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target)}}),{threshold:.12});
  root.querySelectorAll("[data-reveal]").forEach(element=>observer.observe(element));
