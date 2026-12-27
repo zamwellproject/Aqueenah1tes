@@ -8,8 +8,7 @@ if(menuButton&&nav){
  menuButton.addEventListener("click",()=>{const open=menuButton.getAttribute("aria-expanded")!=="true";menuButton.setAttribute("aria-expanded",String(open));nav.classList.toggle("is-open",open);document.body.classList.toggle("nav-open",open);if(icon)icon.textContent=open?"close":"menu";if(open)setTimeout(()=>nav.querySelector("a")?.focus(),80)});
  nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",close));
  document.addEventListener("click",e=>{if(menuButton.getAttribute("aria-expanded")==="true"&&!nav.contains(e.target)&&!menuButton.contains(e.target))close()});
- window.matchMedia("(min-width: 761px)").addEventListener("change",e=>{if(e.matches)close()});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menuButton.getAttribute("aria-expanded")==="true"){close();menuButton.focus()}});
+ window.matchMedia("(min-width: 901px)").addEventListener("change",e=>{if(e.matches)close()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menuButton.getAttribute("aria-expanded")==="true"){close();menuButton.focus()}});
 }
 const slides=[
