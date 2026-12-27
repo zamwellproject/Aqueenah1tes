@@ -1180,3 +1180,38 @@ html{scroll-padding-top:112px}
 @media(prefers-reduced-motion:reduce){
   .site-header,.site-header .primary-nav{transition:none!important}
 }
+
+
+/* Catalog fixes — visible floating masthead and dependable category controls */
+.catalog-page .site-header{
+  position:sticky;
+  top:12px;
+  z-index:120;
+  transition:width .4s var(--ease-elegant),height .4s var(--ease-elegant),border-radius .4s var(--ease-elegant),background .35s,box-shadow .4s,backdrop-filter .4s;
+}
+.catalog-page .site-header.scrolled{
+  position:sticky;
+  top:12px;
+  width:min(1440px,calc(100% - 48px));
+  height:68px;
+  min-height:68px;
+  margin:0 auto;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:999px;
+  background:rgba(13,13,12,.91);
+  box-shadow:0 16px 46px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(24px) saturate(140%);
+  -webkit-backdrop-filter:blur(24px) saturate(140%);
+}
+.catalog-page .filters{position:relative;z-index:2;pointer-events:auto}
+.catalog-page .filter-button{position:relative;z-index:3;pointer-events:auto;cursor:pointer;touch-action:pan-x pan-y}
+.catalog-page .filter-button .filter-count{pointer-events:none}
+.catalog-page .filter-button[aria-pressed="true"]{box-shadow:0 5px 16px rgba(23,22,19,.1)}
+.catalog-page .catalog-empty{grid-column:1/-1}
+@media(max-width:900px){
+ .catalog-page .site-header,.catalog-page .site-header.scrolled{top:8px;width:calc(100% - 20px);height:64px;min-height:64px;border-radius:18px}
+ .catalog-page .site-header.scrolled{background:rgba(13,13,12,.96);box-shadow:0 12px 34px rgba(0,0,0,.22)}
+}
+@media(prefers-reduced-motion:reduce){
+ .catalog-page .site-header,.catalog-page .filter-button{transition:none!important}
+}
