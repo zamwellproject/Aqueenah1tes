@@ -32,8 +32,9 @@ function renderBag(){
 }
 function addToBag(id,variant="",quantity=1){
  const p=products.find(x=>x.id===id);if(!p)return;
+ const amount=Math.max(1,Math.min(20,Number.parseInt(quantity,10)||1));
  const existing=state.bag.find(x=>x.id===id&&x.variant===variant);
- if(existing)existing.quantity+=quantity;else state.bag.push({id,variant,quantity});
+ if(existing)existing.quantity=Math.min(20,existing.quantity+amount);else state.bag.push({id,variant,quantity:amount});
  persist("aqueenah-bag",state.bag);renderBag();toast("Produk ditambahkan ke tas.");
 }
 function filteredProducts(query=state.search){
@@ -88,7 +89,7 @@ function updateCompareBar(){
 function closeCompare(){
  const panel=$("#compare-panel");if(!panel?.classList.contains("is-open"))return;
  panel.classList.remove("is-open");document.body.classList.remove("locked");
- $("#compare-open")?.focus({preventScroll:true});
+ const trigger=$("#compare-open");if(trigger?.isConnected)trigger.focus({preventScroll:true});
 }
 function showCompare(){
  const chosen=products.filter(p=>state.compare.has(p.id));if(!chosen.length)return;
@@ -114,7 +115,16 @@ $("#product-grid").addEventListener("click",e=>{
 document.addEventListener("click",e=>{
  if(e.target.closest("[data-empty-bag]")){closePanels();$("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});}
  if(e.target.closest("[data-reset-catalog]")){state.filter="all";state.showSaved=false;state.search="";state.page=1;$("#search-input").value="";$("#saved-filter")?.setAttribute("aria-pressed","false");$(".filter-button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter==="all")));renderProducts("");$("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});}
- const pageButton=e.target.closest("[data-page]");if(pageButton&&!pageButton.disabled){state.page=Number(pageButton.dataset.page);renderProducts();$("#collection").scrollIntoView({behavior:"smooth",block:"start"})}
+ const pageButton=e.target.closest("[data-page]");
+ if(pageButton&&!pageButton.disabled){
+  const requested=Number.parseInt(pageButton.dataset.page,10);
+  const pageCount=Math.max(1,Math.ceil(filteredProducts().length/state.pageSize));
+  if(Number.isInteger(requested)&&requested>=1&&requested<=pageCount){
+   state.page=requested;renderProducts();
+   if(window.aqueenahLenis)window.aqueenahLenis.scrollTo($("#collection"),{offset:-18,duration:motionOK?.75:0});
+   else $("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});
+  }
+ }
  if(e.target.closest("#compare-open"))showCompare();
  if(e.target.closest("#compare-clear")){state.compare.clear();persist("aqueenah-compare",[]);updateCompareBar();renderProducts()}
  if(e.target.closest("#compare-close"))closeCompare()
@@ -161,7 +171,11 @@ $(".filters").addEventListener("click",e=>{
  if(window.aqueenahLenis)window.aqueenahLenis.scrollTo($("#collection"),{offset:-18,duration:motionOK?.85:0});
  else $("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});
 });
-$("#product-sort").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;renderProducts()});
+$("#product-sort").addEventListener("change",e=>{
+ const allowed=["featured","az","za","price-low","price-high"];
+ state.sort=allowed.includes(e.target.value)?e.target.value:"featured";
+ state.page=1;renderProducts();
+});
 $(".category-tile").forEach(tile=>tile.addEventListener("click",()=>{
  const category=tile.dataset.categoryShort;state.filter=category;state.page=1;
  $(".filter-button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter===category)));
@@ -256,7 +270,27 @@ if(hero){
  startHero();
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(menuButton.getAttribute("aria-expanded")==="true")setMobileMenu(false,true);closePanels();$("#compare-panel")?.classList.remove("is-open");document.body.classList.remove("locked")}if(e.key==="ArrowRight"&&!document.body.classList.contains("locked")&&menuButton.getAttribute("aria-expanded")!=="true")setHero(state.heroSlide+1);if(e.key==="ArrowLeft"&&!document.body.classList.contains("locked")&&menuButton.getAttribute("aria-expanded")!=="true")setHero(state.heroSlide-1)});
-const progress=$("#scroll-progress-fill"),siteHeader=$(".site-header");const syncHeader=()=>{const y=Math.max(window.scrollY||0,document.documentElement.scrollTop||0);const max=document.documentElement.scrollHeight-window.innerHeight;if(progress)progress.style.width=(max>0?y/max*100:0)+"%";siteHeader?.classList.toggle("scrolled",y>48)};window.addEventListener("scroll",syncHeader,{passive:true});window.addEventListener("resize",syncHeader,{passive:true});if(window.aqueenahLenis&&typeof window.aqueenahLenis.on==="function")window.aqueenahLenis.on("scroll",syncHeader);requestAnimationFrame(syncHeader);
+const progress=$("#scroll-progress-fill"),siteHeader=$(".site-header");let headerSpacer=null;
+const syncHeader=()=>{
+ const y=Math.max(window.scrollY||0,document.documentElement.scrollTop||0);
+ const max=document.documentElement.scrollHeight-window.innerHeight;
+ if(progress)progress.style.width=(max>0?y/max*100:0)+"%";
+ if(!siteHeader)return;
+ const floating=y>48;
+ if(floating&&!headerSpacer){
+  headerSpacer=document.createElement("div");
+  headerSpacer.className="site-header-spacer";
+  headerSpacer.setAttribute("aria-hidden","true");
+  headerSpacer.style.height=siteHeader.offsetHeight+"px";
+  siteHeader.before(headerSpacer);
+ }
+ if(!floating&&headerSpacer){headerSpacer.remove();headerSpacer=null}
+ siteHeader.classList.toggle("scrolled",floating);
+};
+window.addEventListener("scroll",syncHeader,{passive:true});
+window.addEventListener("resize",()=>{if(headerSpacer&&siteHeader)headerSpacer.style.height=siteHeader.offsetHeight+"px";syncHeader()},{passive:true});
+if(window.aqueenahLenis&&typeof window.aqueenahLenis.on==="function")window.aqueenahLenis.on("scroll",syncHeader);
+requestAnimationFrame(syncHeader);
 if("IntersectionObserver"in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");io.unobserve(entry.target)}}),{threshold:.12});$$(".reveal").forEach(el=>io.observe(el))}else{$$(".reveal").forEach(el=>el.classList.add("is-visible"))}
 const initialCategory=new URLSearchParams(location.search).get("category");
 if(categories[initialCategory]){state.filter=initialCategory;$(".filter-button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter===initialCategory)));}
