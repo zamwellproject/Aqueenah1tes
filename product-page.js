@@ -41,7 +41,7 @@ if(!productMedia.length&&mediaUrl(product.image))productMedia.push({type:"image"
 const renderMedia=item=>item.type==="video"
  ? '<video class="product-media-video" controls playsinline preload="metadata"'+(item.poster?' poster="'+safe(item.poster)+'"':'')+' aria-label="'+safe(item.alt)+'"><source src="'+safe(item.src)+'"><span>Browser tidak mendukung pemutaran video.</span></video>'
  : '<img class="product-media-image" src="'+safe(item.src)+'" alt="'+safe(item.alt)+'" fetchpriority="high">';
-const galleryMarkup='<div class="product-gallery" data-reveal><div class="product-gallery-main" id="product-gallery-main">'+(productMedia[0]?renderMedia(productMedia[0]):'<div class="product-media-empty">Media produk belum tersedia</div>')+'<button class="gallery-zoom" id="gallery-zoom" type="button" aria-label="Perbesar foto produk"'+(productMedia[0]?.type==="video"?' hidden':'')+'>Perbesar foto <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span></button><span class="product-gallery-caption">Aqueenah Exclusive · Editorial preview</span></div>'+(productMedia.length>1?'<div class="product-gallery-thumbnails" role="group" aria-label="Pilih media produk">'+productMedia.map((item,index)=>'<button class="product-media-thumb'+(index===0?' is-active':'')+'" type="button" data-media-index="'+index+'" aria-label="'+(item.type==="video"?'Putar video':'Lihat foto')+' '+(index+1)+'" aria-pressed="'+(index===0)+'">'+(item.type==="video"?'<span class="material-symbols-outlined" aria-hidden="true">play_circle</span>':'<img src="'+safe(item.src)+'" alt="" loading="lazy">')+'</button>').join("")+'</div>':'')+'</div>';
+const galleryMarkup='<div class="product-gallery" data-reveal><div class="product-gallery-main" id="product-gallery-main">'+(productMedia[0]?renderMedia(productMedia[0]):'<div class="product-media-empty">Media produk belum tersedia</div>')+'<button class="gallery-zoom" id="gallery-zoom" type="button" aria-label="Perbesar foto produk"'+(productMedia[0]?.type==="video"?' hidden':'')+'>Perbesar foto <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span></button><span class="product-gallery-caption">Aqueenah Exclusive · Editorial preview</span><span class="product-media-status" id="product-media-status" aria-live="polite" aria-atomic="true"></span></div>'+(productMedia.length>1?'<div class="product-gallery-thumbnails" role="group" aria-label="Pilih media produk">'+productMedia.map((item,index)=>'<button class="product-media-thumb'+(index===0?' is-active':'')+'" type="button" data-media-index="'+index+'" aria-label="'+(item.type==="video"?'Putar video':'Lihat foto')+' '+(index+1)+'" aria-pressed="'+(index===0)+'">'+(item.type==="video"?(item.poster?'<img src="'+safe(item.poster)+'" alt="" loading="lazy">':'')+'<span class="product-media-play material-symbols-outlined" aria-hidden="true">play_circle</span>':'<img src="'+safe(item.src)+'" alt="" loading="lazy">')+'</button>').join("")+'</div>':'')+'</div>';
 const readStoredArray=key=>{
  try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch{return[]}
 };
@@ -74,19 +74,46 @@ const lightbox=document.getElementById("image-lightbox");
 const lightboxClose=document.getElementById("image-lightbox-close");
 let galleryZoom=document.getElementById("gallery-zoom");
 const mainStage=document.getElementById("product-gallery-main");
+const mediaStatus=document.getElementById("product-media-status");
+let activeMediaIndex=0;
+const setMediaStatus=message=>{if(mediaStatus)mediaStatus.textContent=message||""};
 const setActiveMedia=index=>{
- const item=productMedia[index];if(!item||!mainStage)return;
+ const item=productMedia[index];if(!item||!mainStage||index===activeMediaIndex&&mainStage.querySelector(item.type==="video"?"video":".product-media-image"))return;
  const currentVideo=mainStage.querySelector("video");
  if(currentVideo){currentVideo.pause();currentVideo.removeAttribute("src");currentVideo.querySelector("source")?.removeAttribute("src");currentVideo.load()}
  mainStage.querySelector(".product-media-image,.product-media-video,.product-media-empty")?.remove();
+ mainStage.classList.remove("image-unavailable","is-loading");
+ activeMediaIndex=index;
  mainStage.insertAdjacentHTML("afterbegin",renderMedia(item));
  galleryZoom=document.getElementById("gallery-zoom");
  galleryZoom.hidden=item.type==="video";
- const nextVideo=mainStage.querySelector("video");
- if(nextVideo){nextVideo.addEventListener("error",()=>{nextVideo.replaceWith(Object.assign(document.createElement("div"),{className:"product-media-empty",textContent:"Video tidak dapat dimuat. Periksa format dan alamat file."}))},{once:true})}
  document.querySelectorAll(".product-media-thumb").forEach((button,i)=>{const active=i===index;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))});
+ if(item.type==="video"){
+  const video=mainStage.querySelector("video");setMediaStatus("Video siap diputar");
+  video?.addEventListener("waiting",()=>{mainStage.classList.add("is-loading");setMediaStatus("Memuat video…")});
+  video?.addEventListener("playing",()=>{mainStage.classList.remove("is-loading");setMediaStatus("Video sedang diputar")});
+  video?.addEventListener("canplay",()=>mainStage.classList.remove("is-loading"),{once:true});
+  video?.addEventListener("ended",()=>setMediaStatus("Video selesai"));
+  video?.addEventListener("error",()=>{mainStage.classList.remove("is-loading");video.replaceWith(Object.assign(document.createElement("div"),{className:"product-media-empty",textContent:"Video tidak dapat dimuat. Periksa format dan alamat file."}));setMediaStatus("Video gagal dimuat")},{once:true});
+ }else{
+  setMediaStatus("Memuat foto…");
+  const image=mainStage.querySelector(".product-media-image");
+  image?.addEventListener("load",()=>{image.classList.add("is-loaded");mainStage.classList.remove("is-loading");setMediaStatus("Foto "+(index+1)+" dari "+productMedia.length)},{once:true});
+  image?.addEventListener("error",()=>{image.hidden=true;mainStage.classList.add("image-unavailable");mainStage.classList.remove("is-loading");setMediaStatus("Foto gagal dimuat")},{once:true});
+  if(image?.complete&&image.naturalWidth>0){image.classList.add("is-loaded");setMediaStatus("Foto "+(index+1)+" dari "+productMedia.length)}
+ }
 };
 document.querySelectorAll(".product-media-thumb").forEach(button=>button.addEventListener("click",()=>setActiveMedia(Number(button.dataset.mediaIndex))));
+let swipeStart=null;
+mainStage?.addEventListener("touchstart",event=>{if(event.touches.length!==1||mainStage.querySelector("video"))return;swipeStart={x:event.touches[0].clientX,y:event.touches[0].clientY}},{passive:true});
+mainStage?.addEventListener("touchend",event=>{
+ if(!swipeStart||!event.changedTouches.length)return;
+ const dx=event.changedTouches[0].clientX-swipeStart.x,dy=event.changedTouches[0].clientY-swipeStart.y;swipeStart=null;
+ if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;
+ const indices=productMedia.map((item,index)=>item.type==="image"?index:-1).filter(index=>index>=0);
+ const position=indices.indexOf(activeMediaIndex);if(position<0||indices.length<2)return;
+ setActiveMedia(indices[(position+(dx<0?1:-1)+indices.length)%indices.length]);
+},{passive:true});
 const lightboxImage=document.getElementById("lightbox-image");
 const openLightbox=()=>{
  const active=mainStage?.querySelector(".product-media-image");
@@ -104,7 +131,7 @@ document.addEventListener("keydown",event=>{
  if(event.key==="Tab"){event.preventDefault();lightboxClose.focus()}
 });
 const initialImage=mainStage?.querySelector(".product-media-image");
-if(initialImage){initialImage.addEventListener("error",()=>{initialImage.hidden=true;mainStage.classList.add("image-unavailable")},{once:true});initialImage.addEventListener("load",()=>initialImage.classList.add("is-loaded"),{once:true});if(initialImage.complete&&initialImage.naturalWidth>0)initialImage.classList.add("is-loaded")}
+if(initialImage){initialImage.addEventListener("error",()=>{initialImage.hidden=true;mainStage.classList.add("image-unavailable");setMediaStatus("Foto gagal dimuat")},{once:true});initialImage.addEventListener("load",()=>{initialImage.classList.add("is-loaded");setMediaStatus("Foto 1 dari "+productMedia.length)},{once:true});if(initialImage.complete&&initialImage.naturalWidth>0){initialImage.classList.add("is-loaded");setMediaStatus("Foto 1 dari "+productMedia.length)}}else if(productMedia[0]?.type==="video")setMediaStatus("Video siap diputar")
 const productHeader=document.querySelector(".product-page-header");
 const syncProductHeader=()=>{
  const y=Math.max(window.scrollY||0,document.documentElement.scrollTop||0);
