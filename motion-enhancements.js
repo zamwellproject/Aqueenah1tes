@@ -145,16 +145,16 @@
 
   import("https://cdn.jsdelivr.net/npm/motion@12.23.24/+esm").then(({ animate }) => {
     if (reduce || !finePointer || !animate) return;
-    document.querySelectorAll(".button,.header-action,.hero-arrow,.category-tile,.shelf-card-image,.product-preview,.product-view,.product-save").forEach(element => {
+    document.querySelectorAll(".button,.header-action,.hero-arrow,.category-tile,.shelf-card-image,.product-preview,.product-view,.product-save,.product-compare,.filter-button,.saved-filter,.catalog-pagination button,.compare-bar button,.product-detail-add,.product-save-detail").forEach(element => {
       let active = false;
       element.addEventListener("pointerenter", () => {
-        if (active || element.matches(":disabled")) return;
+        if (active || element.matches(":disabled") || element.getAttribute("aria-pressed")==="true") return;
         active = true;
-        animate(element, { y: -2 }, { duration: 0.24, easing: [0.22, 1, 0.36, 1] });
+        animate(element, { y: -1.5 }, { duration: 0.22, easing: [0.22, 1, 0.36, 1] });
       });
       element.addEventListener("pointerleave", () => {
         active = false;
-        animate(element, { y: 0 }, { duration: 0.34, easing: [0.22, 1, 0.36, 1] });
+        animate(element, { y: 0 }, { duration: 0.3, easing: [0.22, 1, 0.36, 1] });
       });
     });
   }).catch(error => console.warn("Motion micro-interactions unavailable; CSS remains active.", error));
