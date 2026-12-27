@@ -6,9 +6,10 @@ const categories={all:"Semua koleksi",abaya:"Abaya",khimar:"Khimar & French Khim
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(v||0);
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const readArray=(k)=>{const value=read(k,[]);return Array.isArray(value)?value:[]};
 const persist=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const normalizeBag=read("aqueenah-bag",[]).map(x=>typeof x==="string"?{id:x,variant:"",quantity:1}:x).filter(x=>products.some(p=>p.id===x.id));
-const state={bag:normalizeBag,saved:new Set(read("aqueenah-wishlist",[])),compare:new Set(read("aqueenah-compare",[])),filter:"all",sort:"featured",page:1,pageSize:8,activeProduct:null,toastTimer:0,heroSlide:0,search:"",variant:"",quantity:1,showSaved:false};
+const normalizeBag=readArray("aqueenah-bag").map(x=>typeof x==="string"?{id:x,variant:"",quantity:1}:x).filter(x=>x&&typeof x==="object"&&products.some(p=>p.id===x.id)).map(x=>({id:x.id,variant:typeof x.variant==="string"?x.variant:"",quantity:Math.max(1,Math.min(20,Number.parseInt(x.quantity,10)||1))}));
+const state={bag:normalizeBag,saved:new Set(readArray("aqueenah-wishlist").filter(id=>products.some(p=>p.id===id))),compare:new Set(readArray("aqueenah-compare").filter(id=>products.some(p=>p.id===id)).slice(0,3)),filter:"all",sort:"featured",page:1,pageSize:8,activeProduct:null,toastTimer:0,heroSlide:0,search:"",variant:"",quantity:1,showSaved:false};
 const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("is-visible");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>e.classList.remove("is-visible"),2600)};
 let lastPanelTrigger=null;
 function closePanels(){const restore=lastPanelTrigger;lastPanelTrigger=null;$(".drawer,.overlay,.search-panel,.quick-view").forEach(e=>{e.classList.remove("is-open");if(e.hasAttribute("aria-hidden"))e.setAttribute("aria-hidden","true")});document.body.classList.remove("locked");if(restore&&restore.isConnected)restore.focus({preventScroll:true})}
@@ -143,7 +144,23 @@ $("#search-results").addEventListener("error",e=>{if(e.target instanceof HTMLIma
 $("#search-results").addEventListener("click",e=>{if(e.target.closest("a.search-result"))closePanels()});
 $(".collection-toolbar").insertAdjacentHTML("beforeend",'<button class="saved-filter" id="saved-filter" type="button" aria-pressed="false">Produk tersimpan</button>');
 $("#saved-filter").addEventListener("click",()=>{state.showSaved=!state.showSaved;state.page=1;$("#saved-filter").setAttribute("aria-pressed",String(state.showSaved));renderProducts()});
-$(".filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;state.filter=b.dataset.filter;state.page=1;$(".filter-button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));b.scrollIntoView({block:"nearest",inline:"nearest",behavior:motionOK?"smooth":"auto"});renderProducts()});
+$(".filters").addEventListener("click",e=>{
+ const button=e.target.closest(".filter-button[data-filter]");
+ if(!button||!$(".filters").contains(button))return;
+ const category=button.dataset.filter;
+ if(!Object.prototype.hasOwnProperty.call(categories,category))return;
+ state.filter=category;state.page=1;state.showSaved=false;
+ $("#saved-filter")?.setAttribute("aria-pressed","false");
+ $(".filter-button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+ const searchInput=$("#search-input");if(searchInput)searchInput.value="";
+ state.search="";
+ const url=new URL(window.location.href);
+ if(category==="all")url.searchParams.delete("category");else url.searchParams.set("category",category);
+ history.replaceState({}, "", url.pathname+url.search+url.hash);
+ renderProducts("");
+ if(window.aqueenahLenis)window.aqueenahLenis.scrollTo($("#collection"),{offset:-18,duration:motionOK?.85:0});
+ else $("#collection").scrollIntoView({behavior:motionOK?"smooth":"auto",block:"start"});
+});
 $("#product-sort").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;renderProducts()});
 $(".category-tile").forEach(tile=>tile.addEventListener("click",()=>{
  const category=tile.dataset.categoryShort;state.filter=category;state.page=1;
@@ -239,7 +256,7 @@ if(hero){
  startHero();
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(menuButton.getAttribute("aria-expanded")==="true")setMobileMenu(false,true);closePanels();$("#compare-panel")?.classList.remove("is-open");document.body.classList.remove("locked")}if(e.key==="ArrowRight"&&!document.body.classList.contains("locked")&&menuButton.getAttribute("aria-expanded")!=="true")setHero(state.heroSlide+1);if(e.key==="ArrowLeft"&&!document.body.classList.contains("locked")&&menuButton.getAttribute("aria-expanded")!=="true")setHero(state.heroSlide-1)});
-const progress=$("#scroll-progress-fill"),siteHeader=$(".site-header");const syncHeader=()=>{const y=window.scrollY;const max=document.documentElement.scrollHeight-window.innerHeight;if(progress)progress.style.width=(max>0?y/max*100:0)+"%";siteHeader?.classList.toggle("scrolled",y>48)};window.addEventListener("scroll",syncHeader,{passive:true});syncHeader();
+const progress=$("#scroll-progress-fill"),siteHeader=$(".site-header");const syncHeader=()=>{const y=Math.max(window.scrollY||0,document.documentElement.scrollTop||0);const max=document.documentElement.scrollHeight-window.innerHeight;if(progress)progress.style.width=(max>0?y/max*100:0)+"%";siteHeader?.classList.toggle("scrolled",y>48)};window.addEventListener("scroll",syncHeader,{passive:true});window.addEventListener("resize",syncHeader,{passive:true});if(window.aqueenahLenis&&typeof window.aqueenahLenis.on==="function")window.aqueenahLenis.on("scroll",syncHeader);requestAnimationFrame(syncHeader);
 if("IntersectionObserver"in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");io.unobserve(entry.target)}}),{threshold:.12});$$(".reveal").forEach(el=>io.observe(el))}else{$$(".reveal").forEach(el=>el.classList.add("is-visible"))}
 const initialCategory=new URLSearchParams(location.search).get("category");
 if(categories[initialCategory]){state.filter=initialCategory;$(".filter-button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter===initialCategory)));}
