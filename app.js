@@ -12,7 +12,7 @@ const normalizeBag=readArray("aqueenah-bag").map(x=>typeof x==="string"?{id:x,va
 const state={bag:normalizeBag,saved:new Set(readArray("aqueenah-wishlist").filter(id=>products.some(p=>p.id===id))),compare:new Set(readArray("aqueenah-compare").filter(id=>products.some(p=>p.id===id)).slice(0,3)),filter:"all",sort:"featured",page:1,pageSize:8,activeProduct:null,toastTimer:0,heroSlide:0,search:"",variant:"",quantity:1,showSaved:false};
 const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("is-visible");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>e.classList.remove("is-visible"),2600)};
 let lastPanelTrigger=null;
-function closePanels(){const restore=lastPanelTrigger;lastPanelTrigger=null;$(".drawer,.overlay,.search-panel,.quick-view").forEach(e=>{e.classList.remove("is-open");if(e.hasAttribute("aria-hidden"))e.setAttribute("aria-hidden","true")});document.body.classList.remove("locked");if(restore&&restore.isConnected)restore.focus({preventScroll:true})}
+function closePanels(){const restore=lastPanelTrigger;lastPanelTrigger=null;$(".drawer,.overlay,.search-panel,.quick-view").forEach(e=>{e.classList.remove("is-open");e.setAttribute("aria-hidden","true")});document.body.classList.remove("locked");if(restore&&restore.isConnected)restore.focus({preventScroll:true})}
 function openPanel(panel,overlay){if(!document.body.classList.contains("locked"))lastPanelTrigger=document.activeElement;panel.classList.add("is-open");panel.setAttribute("aria-hidden","false");if(overlay)overlay.classList.add("is-open");document.body.classList.add("locked")}
 function itemProduct(item){return products.find(p=>p.id===item.id)}
 function renderBag(){
@@ -88,7 +88,7 @@ function updateCompareBar(){
 }
 function closeCompare(){
  const panel=$("#compare-panel");if(!panel?.classList.contains("is-open"))return;
- panel.classList.remove("is-open");document.body.classList.remove("locked");
+ panel.classList.remove("is-open");panel.setAttribute("aria-hidden","true");document.body.classList.remove("locked");
  const trigger=$("#compare-open");if(trigger?.isConnected)trigger.focus({preventScroll:true});
 }
 function showCompare(){
@@ -96,14 +96,14 @@ function showCompare(){
  let panel=$("#compare-panel");
  if(!panel){
   panel=document.createElement("section");panel.id="compare-panel";panel.className="compare-panel";
-  panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","compare-title");
+  panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-hidden","true");panel.setAttribute("aria-labelledby","compare-title");
   panel.innerHTML='<div class="compare-panel-head"><div><span class="compare-kicker">AQ / SIDE BY SIDE</span><h2 id="compare-title">Perbandingan koleksi</h2></div><button type="button" id="compare-close" aria-label="Tutup perbandingan"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div id="compare-content"></div>';
   document.body.append(panel);
  }
  const rows=[["Kategori",p=>categories[p.category]||p.category],["Harga",p=>p.price?money(p.price):"Belum dikonfirmasi"],["Material",p=>p.material||"Belum tersedia"],["Konstruksi",p=>(p.construction||[]).join(", ")||"Belum tersedia"],["Varian",p=>(p.variants||[]).map(v=>typeof v==="string"?v:(v.label||v.name||"")).join(", ")||"Belum tersedia"]];
  $("#compare-content").innerHTML='<div class="compare-products">'+chosen.map((p,i)=>'<article class="compare-product"><div class="compare-product-image"><img src="'+safe(p.image)+'" alt="'+safe(p.name)+'" loading="lazy"><span>AQ / '+String(i+1).padStart(2,"0")+'</span></div><h3>'+safe(p.name)+'</h3><p>'+safe(categories[p.category]||p.category)+'</p><a href="product.html?id='+encodeURIComponent(p.id)+'">Lihat detail <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a></article>').join("")+'</div><div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>Detail</th>'+chosen.map(p=>'<th>'+safe(p.name)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(([label,fn])=>'<tr><th>'+label+'</th>'+chosen.map(p=>'<td>'+safe(fn(p))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
  panel.querySelectorAll(".compare-product-image img").forEach(img=>img.addEventListener("error",()=>{img.hidden=true;img.parentElement.classList.add("image-unavailable")},{once:true}));
- panel.classList.add("is-open");document.body.classList.add("locked");$("#compare-close").focus();
+ panel.classList.add("is-open");panel.setAttribute("aria-hidden","false");document.body.classList.add("locked");$("#compare-close").focus();
 }
 $("#product-grid").addEventListener("error",e=>{const image=e.target;if(image instanceof HTMLImageElement){image.closest(".product-image")?.classList.add("is-unavailable");image.hidden=true}},true);
 $("#product-grid").addEventListener("click",e=>{
@@ -126,7 +126,7 @@ document.addEventListener("click",e=>{
   }
  }
  if(e.target.closest("#compare-open"))showCompare();
- if(e.target.closest("#compare-clear")){state.compare.clear();persist("aqueenah-compare",[]);updateCompareBar();renderProducts()}
+ if(e.target.closest("#compare-clear")){closeCompare();state.compare.clear();persist("aqueenah-compare",[]);updateCompareBar();renderProducts()}
  if(e.target.closest("#compare-close"))closeCompare()
  if(e.target.closest("#detail-minus")){state.quantity=Math.max(1,state.quantity-1);$("#detail-quantity").textContent=state.quantity}
  if(e.target.closest("#detail-plus")){state.quantity=Math.min(20,state.quantity+1);$("#detail-quantity").textContent=state.quantity}
@@ -149,7 +149,7 @@ $("#checkout").addEventListener("click",async()=>{
  catch{toast("Clipboard tidak tersedia di browser ini. Coba buka website melalui browser yang mendukung salin teks.");}
 });
 $("#search-open").addEventListener("click",()=>{openPanel($("#search-panel"));window.setTimeout(()=>$("#search-input").focus(),80)});$("#search-close").addEventListener("click",closePanels);
-$("#search-input").addEventListener("input",e=>{const q=e.target.value.trim();const matches=products.filter(p=>(p.name+" "+(categories[p.category]||p.category)+" "+p.description).toLowerCase().includes(q.toLowerCase())).slice(0,6);$("#search-results").innerHTML=q?(matches.length?'<span class="search-results-kicker">'+matches.length+' hasil teratas</span>'+matches.map(p=>'<a class="search-result" href="product.html?id='+encodeURIComponent(p.id)+'"><img src="'+safe(p.image)+'" alt="" loading="lazy"><span class="search-result-copy"><strong>'+safe(p.name)+'</strong><small>'+safe(categories[p.category]||p.category)+'</small></span><span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a>').join(""):"<span class=\"search-empty\">Tidak ada hasil. Coba kata kunci lain.</span>"):"<span class=\"search-hint\">Mulai dengan nama produk atau kategori.</span>"});
+$("#search-input").addEventListener("input",e=>{const q=e.target.value.trim();const matched=products.filter(p=>(p.name+" "+(categories[p.category]||p.category)+" "+p.description+" "+(p.material||"")).toLowerCase().includes(q.toLowerCase()));const matches=matched.slice(0,6);$("#search-results").innerHTML=q?(matches.length?'<span class="search-results-kicker">'+(matched.length>6?"6 hasil pertama dari "+matched.length+" produk":matched.length+" hasil teratas")+'</span>'+matches.map(p=>'<a class="search-result" href="product.html?id='+encodeURIComponent(p.id)+'"><img src="'+safe(p.image)+'" alt="" loading="lazy"><span class="search-result-copy"><strong>'+safe(p.name)+'</strong><small>'+safe(categories[p.category]||p.category)+'</small></span><span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a>').join(""):"<span class=\"search-empty\">Tidak ada hasil. Coba kata kunci lain.</span>"):"<span class=\"search-hint\">Mulai dengan nama produk atau kategori.</span>"});
 $("#search-results").addEventListener("error",e=>{if(e.target instanceof HTMLImageElement){e.target.hidden=true;e.target.closest(".search-result")?.classList.add("image-unavailable")}},true);
 $("#search-results").addEventListener("click",e=>{if(e.target.closest("a.search-result"))closePanels()});
 $(".collection-toolbar").insertAdjacentHTML("beforeend",'<button class="saved-filter" id="saved-filter" type="button" aria-pressed="false">Produk tersimpan</button>');
