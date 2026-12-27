@@ -32,7 +32,7 @@ const recommendations=[...related,...fallback].slice(0,3);
 const mediaUrl=value=>{
  const raw=String(value||"").trim();
  if(!raw)return "";
- try{const url=new URL(raw,location.href);return ["https:","http:"].includes(url.protocol)?url.href:""}catch{return ""}
+ try{const url=new URL(raw,location.href);return (url.protocol==="https:"||(url.origin===location.origin&&url.protocol==="http:"))?url.href:""}catch{return ""}
 };
 const productMedia=(Array.isArray(product.media)?product.media:[])
  .map(item=>({type:item?.type==="video"?"video":"image",src:mediaUrl(item?.src),poster:mediaUrl(item?.poster),alt:typeof item?.alt==="string"?item.alt:product.name}))
@@ -81,7 +81,9 @@ const attachVideoFeedback=video=>{
  if(!video)return;
  video.addEventListener("waiting",()=>{mainStage.classList.add("is-loading");setMediaStatus("Memuat video…")});
  video.addEventListener("playing",()=>{mainStage.classList.remove("is-loading");setMediaStatus("Video sedang diputar")});
+ video.addEventListener("loadedmetadata",()=>{mainStage.classList.remove("is-loading");setMediaStatus("Video siap diputar")},{once:true});
  video.addEventListener("canplay",()=>mainStage.classList.remove("is-loading"));
+ video.addEventListener("pause",()=>{if(video.currentTime>0&&!video.ended)setMediaStatus("Video dijeda")});
  video.addEventListener("ended",()=>setMediaStatus("Video selesai"));
  video.addEventListener("error",()=>{
   mainStage.classList.remove("is-loading");
@@ -90,7 +92,9 @@ const attachVideoFeedback=video=>{
  },{once:true});
 };
 const setActiveMedia=index=>{
- const item=productMedia[index];if(!item||!mainStage||index===activeMediaIndex&&mainStage.querySelector(item.type==="video"?"video":".product-media-image"))return;
+ const item=productMedia[index];
+ const currentMedia=mainStage?.querySelector(item?.type==="video"?"video":".product-media-image");
+ if(!item||!mainStage||index===activeMediaIndex&&currentMedia&&!currentMedia.hidden)return;
  const currentVideo=mainStage.querySelector("video");
  if(currentVideo){currentVideo.pause();currentVideo.removeAttribute("src");currentVideo.querySelector("source")?.removeAttribute("src");currentVideo.load()}
  mainStage.querySelector(".product-media-image,.product-media-video,.product-media-empty")?.remove();
